@@ -38,6 +38,9 @@ class Taylon_Transfer_Ultimate {
         add_shortcode('ttu_quote_form', [__CLASS__, 'quote_form_shortcode']);
         add_shortcode('ttu_vehicles_grid', [__CLASS__, 'vehicles_grid_shortcode']);
         add_shortcode('ttu_contact_form', [__CLASS__, 'contact_form_shortcode']);
+        add_shortcode('ttu_book_online', [__CLASS__, 'book_online_shortcode']);
+        add_shortcode('ttu_service_list', [__CLASS__, 'service_list_shortcode']);
+        add_shortcode('ttu_route_map', [__CLASS__, 'route_map_shortcode']);
         
         // Загрузка классов
         self::load_classes();
@@ -90,26 +93,60 @@ class Taylon_Transfer_Ultimate {
         dbDelta($sql_booking);
         dbDelta($sql_contact);
         
-        // НЕ устанавливаем демо-транспорты
-        // Администратор должен сам добавлять транспорты через админ-панель
-        // if (!get_option('ttu_vehicles')) {
-        //     $default_vehicles = [
-        //         [
-        //             'name' => 'Mercedes-Benz V-Class',
-        //             'short_price' => 35.00,
-        //             'long_price' => 65.00,
-        //             'passengers' => 7,
-        //             'luggage' => 4,
-        //             'hand_luggage' => 4,
-        //             'baby_seats' => 2,
-        //             'booster_seats' => 2,
-        //             'image' => TTU_PLUGIN_URL . 'assets/images/v-class.jpg',
-        //             'active' => true
-        //         ],
-        //         // ... другие транспорты
-        //     ];
-        //     update_option('ttu_vehicles', $default_vehicles);
-        // }
+        // Устанавливаем демо-транспорты при активации
+        if (!get_option('ttu_vehicles')) {
+            $default_vehicles = [
+                [
+                    'name' => 'Mercedes-Benz V-Class',
+                    'short_price' => 35.00,
+                    'long_price' => 65.00,
+                    'passengers' => 7,
+                    'luggage' => 4,
+                    'hand_luggage' => 4,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/v-class.jpg',
+                    'active' => true
+                ],
+                [
+                    'name' => 'Mercedes Vito',
+                    'short_price' => 28.00,
+                    'long_price' => 50.00,
+                    'passengers' => 6,
+                    'luggage' => 3,
+                    'hand_luggage' => 3,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/vito.jpg',
+                    'active' => true
+                ],
+                [
+                    'name' => 'Volkswagen Multivan T7',
+                    'short_price' => 28.00,
+                    'long_price' => 50.00,
+                    'passengers' => 6,
+                    'luggage' => 3,
+                    'hand_luggage' => 3,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/multivan.jpg',
+                    'active' => true
+                ],
+                [
+                    'name' => 'Mercedes EQV',
+                    'short_price' => 40.00,
+                    'long_price' => 75.00,
+                    'passengers' => 6,
+                    'luggage' => 3,
+                    'hand_luggage' => 3,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/eqv.jpg',
+                    'active' => true
+                ]
+            ];
+            update_option('ttu_vehicles', $default_vehicles);
+        }
         
         flush_rewrite_rules();
     }
@@ -348,6 +385,24 @@ class Taylon_Transfer_Ultimate {
     public static function contact_form_shortcode($atts) {
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/contact-form.php';
+        return ob_get_clean();
+    }
+    
+    public static function book_online_shortcode($atts) {
+        ob_start();
+        include TTU_PLUGIN_DIR . 'templates/book-online.php';
+        return ob_get_clean();
+    }
+    
+    public static function service_list_shortcode($atts) {
+        ob_start();
+        include TTU_PLUGIN_DIR . 'templates/service-list.php';
+        return ob_get_clean();
+    }
+    
+    public static function route_map_shortcode($atts) {
+        ob_start();
+        include TTU_PLUGIN_DIR . 'templates/route-map.php';
         return ob_get_clean();
     }
     

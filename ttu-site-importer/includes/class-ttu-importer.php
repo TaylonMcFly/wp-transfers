@@ -107,6 +107,25 @@ class TTU_Importer {
         $content .= "<p data-i18n='intro_text_{$slug}'>" . __( 'Добро пожаловать на страницу ', 'ttu-site-importer' ) . $h1_title . __( '. Узнайте больше о наших услугах трансфера и наслаждайтесь комфортной поездкой.', 'ttu-site-importer' ) . "</p>\n";
         $content .= "</div>\n\n";
 
+        // Вставляем подходящий шорткод в зависимости от типа страницы
+        if (strpos($slug, 'areas-covered') !== false || strpos($slug, 'districts') !== false || strpos($slug, 'berlin') !== false) {
+            // Для страниц районов/покрытия - карта маршрутов
+            $content .= "<!-- Карта маршрутов -->\n";
+            $content .= "[ttu_route_map]\n\n";
+        } elseif (strpos($slug, 'book') !== false || strpos($slug, 'transfer') !== false) {
+            // Для страниц трансфера - форма бронирования
+            $content .= "<!-- Форма бронирования -->\n";
+            $content .= "[ttu_book_online]\n\n";
+        } elseif (strpos($slug, 'service') !== false) {
+            // Для страниц услуг - список услуг
+            $content .= "<!-- Список услуг -->\n";
+            $content .= "[ttu_service_list]\n\n";
+        } else {
+            // Для других страниц - форма квота
+            $content .= "<!-- Форма расчета цены -->\n";
+            $content .= "[ttu_quote_form]\n\n";
+        }
+
         $content .= "<!-- Информационные блоки -->\n";
         $content .= "<div class='ttu-info-sections'>\n";
         $content .= "  <div class='ttu-info-block ttu-animate'>\n";
@@ -128,6 +147,9 @@ class TTU_Importer {
 
         $content .= "<!-- Часто задаваемые вопросы -->\n";
         $content .= "[ttu_faq_block]\n\n";
+
+        $content .= "<!-- Автопарк -->\n";
+        $content .= "[ttu_vehicles_grid]\n\n";
 
         $content .= "<!-- Призыв к действию (Book Now) -->\n";
         $content .= "<div class='ttu-cta-section' style='background: #f4f4f4; padding: 40px; text-align: center; margin-top: 20px;'>\n";
