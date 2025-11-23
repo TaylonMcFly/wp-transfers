@@ -1,0 +1,150 @@
+<div class="ttu-container">
+    <div class="ttu-booking-widget">
+        <div class="ttu-widget-header">
+            <h2><?php _e('Book Your Transfer', 'taylon-transfer-ultimate'); ?></h2>
+            <p class="ttu-widget-subtitle"><?php _e('Choose your transfer type and get instant pricing', 'taylon-transfer-ultimate'); ?></p>
+        </div>
+
+        <form id="ttu-booking-quote" class="ttu-quote-form">
+            <div class="ttu-form-group">
+                <label for="booking-type" data-i18n="transfer_type"><?php _e('Transfer Type', 'taylon-transfer-ultimate'); ?></label>
+                <select id="booking-type" name="booking_type" class="ttu-select" required>
+                    <option value="airport" data-i18n="airport_transfer"><?php _e('Airport Transfer', 'taylon-transfer-ultimate'); ?></option>
+                    <option value="long-distance" data-i18n="long_distance"><?php _e('Long Distance', 'taylon-transfer-ultimate'); ?></option>
+                </select>
+            </div>
+
+            <div class="ttu-form-row">
+                <div class="ttu-form-group">
+                    <label for="pickup-location" data-i18n="pickup_location"><?php _e('Pickup Location', 'taylon-transfer-ultimate'); ?></label>
+                    <input type="text" id="pickup-location" name="pickup_location" placeholder="Enter pickup location" required>
+                </div>
+                <div class="ttu-form-group">
+                    <label for="dropoff-location" data-i18n="dropoff_location"><?php _e('Dropoff Location', 'taylon-transfer-ultimate'); ?></label>
+                    <input type="text" id="dropoff-location" name="dropoff_location" placeholder="Enter drop-off location" required>
+                </div>
+            </div>
+
+            <div class="ttu-form-group">
+                <label for="vehicle-type" data-i18n="vehicle_type"><?php _e('Vehicle Type', 'taylon-transfer-ultimate'); ?></label>
+                <select id="vehicle-type" name="vehicle_type" class="ttu-select" required>
+                    <option value=""><?php _e('Select Vehicle', 'taylon-transfer-ultimate'); ?></option>
+                    <?php 
+                    $vehicles = get_option('ttu_vehicles', []);
+                    foreach ($vehicles as $vehicle): 
+                        if (!empty($vehicle['active'])): ?>
+                            <option value="<?php echo esc_attr($vehicle['name']); ?>">
+                                <?php echo esc_html($vehicle['name']); ?>
+                            </option>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div id="ttu-additional-details" style="display: none;">
+                <div class="ttu-form-row">
+                    <div class="ttu-form-group">
+                        <label for="booking_date" data-i18n="booking_date"><?php _e('Date', 'taylon-transfer-ultimate'); ?></label>
+                        <input type="date" id="booking_date" name="booking_date" required>
+                    </div>
+                    <div class="ttu-form-group">
+                        <label for="booking_time" data-i18n="booking_time"><?php _e('Time', 'taylon-transfer-ultimate'); ?></label>
+                        <input type="time" id="booking_time" name="booking_time" required>
+                    </div>
+                </div>
+                <div class="ttu-form-group">
+                    <label for="flight_number" data-i18n="flight_number"><?php _e('Flight Number (Optional)', 'taylon-transfer-ultimate'); ?></label>
+                    <input type="text" id="flight_number" name="flight_number" placeholder="<?php _e('e.g. LH123', 'taylon-transfer-ultimate'); ?>">
+                </div>
+                 <div class="ttu-form-row">
+                    <div class="ttu-form-group">
+                        <label for="first_name" data-i18n="first_name"><?php _e('First Name', 'taylon-transfer-ultimate'); ?></label>
+                        <input type="text" id="first_name" name="first_name" required>
+                    </div>
+                    <div class="ttu-form-group">
+                        <label for="last_name" data-i18n="last_name"><?php _e('Last Name', 'taylon-transfer-ultimate'); ?></label>
+                        <input type="text" id="last_name" name="last_name" required>
+                    </div>
+                </div>
+                 <div class="ttu-form-row">
+                    <div class="ttu-form-group">
+                        <label for="email" data-i18n="email"><?php _e('Email', 'taylon-transfer-ultimate'); ?></label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="ttu-form-group">
+                        <label for="phone" data-i18n="phone"><?php _e('Phone', 'taylon-transfer-ultimate'); ?></label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                </div>
+                 <div class="ttu-form-group">
+                    <button type="submit" class="ttu-btn ttu-btn-primary" data-i18n="book_now">
+                        <?php _e('Book & Proceed to Payment', 'taylon-transfer-ultimate'); ?>
+                    </button>
+                </div>
+            </div>
+
+            <div id="quote-result" class="ttu-quote-result" style="display: none;">
+                <div class="ttu-quote-details">
+                    <div class="ttu-quote-item">
+                        <span class="ttu-quote-label"><?php _e('From:', 'taylon-transfer-ultimate'); ?></span>
+                        <span id="quote-from" class="ttu-quote-value"></span>
+                    </div>
+                    <div class="ttu-quote-item">
+                        <span class="ttu-quote-label"><?php _e('To:', 'taylon-transfer-ultimate'); ?></span>
+                        <span id="quote-to" class="ttu-quote-value"></span>
+                    </div>
+                    <div class="ttu-quote-item">
+                        <span class="ttu-quote-label"><?php _e('Vehicle:', 'taylon-transfer-ultimate'); ?></span>
+                        <span id="quote-vehicle" class="ttu-quote-value"></span>
+                    </div>
+                    <div class="ttu-quote-item ttu-price-container">
+                        <span class="ttu-quote-label"><?php _e('Total:', 'taylon-transfer-ultimate'); ?></span>
+                        <span id="quote-amount" class="ttu-quote-price"></span>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.ttu-booking-widget {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    padding: 30px;
+    transition: all 0.3s ease;
+}
+
+.ttu-booking-widget:hover {
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.ttu-widget-header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.ttu-widget-header h2 {
+    font-size: 28px;
+    color: #2c3e50;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.ttu-widget-subtitle {
+    color: #7f8c8d;
+    font-size: 16px;
+}
+
+.ttu-btn-primary {
+    background: linear-gradient(135deg, #3498db, #2c3e50);
+    color: white;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.ttu-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+</style>

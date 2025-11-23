@@ -1,0 +1,601 @@
+{
+  "site": {
+    "domain": "http://airporttransferberlin.com/",
+    "language": "en-US",
+    "generated_at": "2025-08-31",
+    "pages_main": [
+      {
+        "h1": "Berlin Airport Transfers (BER) — Minivans & Microbuses",
+        "url": "/",
+        "title": "Berlin Airport Transfers (BER) | Fixed-Price Minivan Service | Berlin minivan Transfers"
+      },
+      {
+        "h1": "Our Services",
+        "url": "/services/",
+        "title": "Berlin Transfer Services | Airport, Private, Group & Intercity"
+      },
+      {
+        "h1": "Transfer Prices in Berlin & BER Airport",
+        "url": "/rates/",
+        "title": "Berlin Transfer Prices (BER) | Fixed Rates"
+      },
+      {
+        "h1": "Berlin minivan Transfers — Professional Transfers",
+        "url": "/about/",
+        "title": "About Berlin minivan Transfers | Airport & City Transfers"
+      },
+      {
+        "h1": "Tips on BER Airport & Berlin Travel",
+        "url": "/blog/",
+        "title": "Berlin Transfer Blog | BER Airport & Travel Tips"
+      },
+      {
+        "h1": "Frequently Asked Questions about Transfers in Berlin",
+        "url": "/faq/",
+        "title": "FAQ — Berlin Airport Transfers (BER)"
+      },
+      {
+        "h1": "Contact Berlin minivan Transfers",
+        "url": "/contacts/",
+        "title": "Contact Us | Berlin minivan Transfers"
+      }
+    ],
+    "pages_services": [
+      {
+        "h1": "Airport Transfer from BER to Berlin City & Hotels",
+        "url": "/transfer-berlin-brandenburg/",
+        "title": "BER Airport to Berlin City Transfer | Book a Minivan"
+      },
+      {
+        "h1": "Minivans & Microbuses in Berlin",
+        "url": "/minivans-microbuses/",
+        "title": "Minivan & Minibus Transfers in Berlin (BER) | 6–8 Seats"
+      },
+      {
+        "h1": "Private Transfer in Berlin — Comfort & Privacy",
+        "url": "/private-transfer/",
+        "title": "Private Transfer Berlin | VIP & Business Minivan"
+      },
+      {
+        "h1": "Group Transfers & Shuttles in Berlin",
+        "url": "/group-transfer/",
+        "title": "Group Transfer Berlin Airport | Minibuses & Coaches"
+      },
+      {
+        "h1": "Intercity Transfers from Berlin",
+        "url": "/intercity-transfer/",
+        "title": "Intercity Transfers from Berlin | Potsdam, Dresden, Prague"
+      }
+    ],
+    "pages_hubs": [
+      {
+        "h1": "Where to Go from BER: 90+ Popular Routes",
+        "url": "/transfer-routes-from-berlin-airport/",
+        "title": "Berlin Airport (BER) Transfer Routes | 90+ Destinations"
+      },
+      {
+        "h1": "Transfers from BER to Berlin Districts",
+        "url": "/all-berlin-districts/",
+        "title": "BER to Berlin District Transfers | 12 Districts"
+      }
+    ],
+    "pages_districts": [
+      {
+        "h1": "BER to Mitte Transfer",
+        "url": "/transfer-berlin-mitte/",
+        "title": "BER to Mitte Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Friedrichshain-Kreuzberg Transfer",
+        "url": "/transfer-berlin-friedrichshain-kreuzberg/",
+        "title": "BER to Friedrichshain-Kreuzberg Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Pankow Transfer",
+        "url": "/transfer-berlin-pankow/",
+        "title": "BER to Pankow Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Charlottenburg-Wilmersdorf Transfer",
+        "url": "/transfer-berlin-charlottenburg-wilmersdorf/",
+        "title": "BER to Charlottenburg-Wilmersdorf Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Spandau Transfer",
+        "url": "/transfer-berlin-spandau/",
+        "title": "BER to Spandau Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Steglitz-Zehlendorf Transfer",
+        "url": "/transfer-berlin-steglitz-zehlendorf/",
+        "title": "BER to Steglitz-Zehlendorf Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Tempelhof-Schöneberg Transfer",
+        "url": "/transfer-berlin-tempelhof-schoeneberg/",
+        "title": "BER to Tempelhof-Schöneberg Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Neukölln Transfer",
+        "url": "/transfer-berlin-neukoelln/",
+        "title": "BER to Neukölln Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Treptow-Köpenick Transfer",
+        "url": "/transfer-berlin-treptow-koepenick/",
+        "title": "BER to Treptow-Köpenick Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Marzahn-Hellersdorf Transfer",
+        "url": "/transfer-berlin-marzahn-hellersdorf/",
+        "title": "BER to Marzahn-Hellersdorf Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Lichtenberg Transfer",
+        "url": "/transfer-berlin-lichtenberg/",
+        "title": "BER to Lichtenberg Transfer | Fixed Price Minivan"
+      },
+      {
+        "h1": "BER to Reinickendorf Transfer",
+        "url": "/transfer-berlin-reinickendorf/",
+        "title": "BER to Reinickendorf Transfer | Fixed Price Minivan"
+      }
+    ],
+    "routes": {
+      "within_germany": [
+        {
+          "h1": "Berlin Airport (BER) to Potsdam Transfer",
+          "url": "/transfer/berlin-potsdam/",
+          "title": "BER to Potsdam Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Dresden Transfer",
+          "url": "/transfer/berlin-dresden/",
+          "title": "BER to Dresden Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Leipzig Transfer",
+          "url": "/transfer/berlin-leipzig/",
+          "title": "BER to Leipzig Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Hamburg Transfer",
+          "url": "/transfer/berlin-hamburg/",
+          "title": "BER to Hamburg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Hannover Transfer",
+          "url": "/transfer/berlin-hannover/",
+          "title": "BER to Hannover Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Magdeburg Transfer",
+          "url": "/transfer/berlin-magdeburg/",
+          "title": "BER to Magdeburg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Bremen Transfer",
+          "url": "/transfer/berlin-bremen/",
+          "title": "BER to Bremen Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Lübeck Transfer",
+          "url": "/transfer/berlin-luebeck/",
+          "title": "BER to Lübeck Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Rostock Transfer",
+          "url": "/transfer/berlin-rostock/",
+          "title": "BER to Rostock Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Schwerin Transfer",
+          "url": "/transfer/berlin-schwerin/",
+          "title": "BER to Schwerin Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Greifswald Transfer",
+          "url": "/transfer/berlin-greifswald/",
+          "title": "BER to Greifswald Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Stralsund Transfer",
+          "url": "/transfer/berlin-stralsund/",
+          "title": "BER to Stralsund Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Warnemünde Transfer",
+          "url": "/transfer/berlin-warnemuende/",
+          "title": "BER to Warnemünde Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Binz (Rügen) Transfer",
+          "url": "/transfer/berlin-binz-ruegen/",
+          "title": "BER to Binz (Rügen) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Sellin (Rügen) Transfer",
+          "url": "/transfer/berlin-sellin-ruegen/",
+          "title": "BER to Sellin (Rügen) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Zinnowitz (Usedom) Transfer",
+          "url": "/transfer/berlin-zinnowitz-usedom/",
+          "title": "BER to Zinnowitz (Usedom) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Ahlbeck (Usedom) Transfer",
+          "url": "/transfer/berlin-ahlbeck-usedom/",
+          "title": "BER to Ahlbeck (Usedom) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Cottbus Transfer",
+          "url": "/transfer/berlin-cottbus/",
+          "title": "BER to Cottbus Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Frankfurt (Oder) Transfer",
+          "url": "/transfer/berlin-frankfurt-oder/",
+          "title": "BER to Frankfurt (Oder) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Eisenhüttenstadt Transfer",
+          "url": "/transfer/berlin-eisenhuettenstadt/",
+          "title": "BER to Eisenhüttenstadt Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Oranienburg Transfer",
+          "url": "/transfer/berlin-oranienburg/",
+          "title": "BER to Oranienburg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Bernau bei Berlin Transfer",
+          "url": "/transfer/berlin-bernau-bei-berlin/",
+          "title": "BER to Bernau bei Berlin Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Eberswalde Transfer",
+          "url": "/transfer/berlin-eberswalde/",
+          "title": "BER to Eberswalde Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Königs Wusterhausen Transfer",
+          "url": "/transfer/berlin-koenigs-wusterhausen/",
+          "title": "BER to Königs Wusterhausen Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Lübben (Spreewald) Transfer",
+          "url": "/transfer/berlin-luebben-spreewald/",
+          "title": "BER to Lübben (Spreewald) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Lübbenau (Spreewald) Transfer",
+          "url": "/transfer/berlin-luebbenau-spreewald/",
+          "title": "BER to Lübbenau (Spreewald) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Tropical Islands Resort Transfer",
+          "url": "/transfer/berlin-tropical-islands-resort/",
+          "title": "BER to Tropical Islands Resort Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Burg (Spreewald) Transfer",
+          "url": "/transfer/berlin-burg-spreewald/",
+          "title": "BER to Burg (Spreewald) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Bad Saarow Transfer",
+          "url": "/transfer/berlin-bad-saarow/",
+          "title": "BER to Bad Saarow Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Neuruppin Transfer",
+          "url": "/transfer/berlin-neuruppin/",
+          "title": "BER to Neuruppin Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Lutherstadt Wittenberg Transfer",
+          "url": "/transfer/berlin-lutherstadt-wittenberg/",
+          "title": "BER to Lutherstadt Wittenberg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Halle (Saale) Transfer",
+          "url": "/transfer/berlin-halle-saale/",
+          "title": "BER to Halle (Saale) Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Chemnitz Transfer",
+          "url": "/transfer/berlin-chemnitz/",
+          "title": "BER to Chemnitz Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Jena Transfer",
+          "url": "/transfer/berlin-jena/",
+          "title": "BER to Jena Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Weimar Transfer",
+          "url": "/transfer/berlin-weimar/",
+          "title": "BER to Weimar Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Erfurt Transfer",
+          "url": "/transfer/berlin-erfurt/",
+          "title": "BER to Erfurt Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Gotha Transfer",
+          "url": "/transfer/berlin-gotha/",
+          "title": "BER to Gotha Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Dessau Transfer",
+          "url": "/transfer/berlin-dessau/",
+          "title": "BER to Dessau Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Quedlinburg Transfer",
+          "url": "/transfer/berlin-quedlinburg/",
+          "title": "BER to Quedlinburg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Wernigerode Transfer",
+          "url": "/transfer/berlin-wernigerode/",
+          "title": "BER to Wernigerode Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Goslar Transfer",
+          "url": "/transfer/berlin-goslar/",
+          "title": "BER to Goslar Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Wolfsburg Transfer",
+          "url": "/transfer/berlin-wolfsburg/",
+          "title": "BER to Wolfsburg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Braunschweig Transfer",
+          "url": "/transfer/berlin-braunschweig/",
+          "title": "BER to Braunschweig Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Hildesheim Transfer",
+          "url": "/transfer/berlin-hildesheim/",
+          "title": "BER to Hildesheim Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Göttingen Transfer",
+          "url": "/transfer/berlin-goettingen/",
+          "title": "BER to Göttingen Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Munich Transfer",
+          "url": "/transfer/berlin-munich/",
+          "title": "BER to Munich Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Cologne Transfer",
+          "url": "/transfer/berlin-cologne/",
+          "title": "BER to Cologne Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Düsseldorf Transfer",
+          "url": "/transfer/berlin-dusseldorf/",
+          "title": "BER to Düsseldorf Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Stuttgart Transfer",
+          "url": "/transfer/berlin-stuttgart/",
+          "title": "BER to Stuttgart Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Nuremberg Transfer",
+          "url": "/transfer/berlin-nuremberg/",
+          "title": "BER to Nuremberg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Mannheim Transfer",
+          "url": "/transfer/berlin-mannheim/",
+          "title": "BER to Mannheim Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Heidelberg Transfer",
+          "url": "/transfer/berlin-heidelberg/",
+          "title": "BER to Heidelberg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Karlsruhe Transfer",
+          "url": "/transfer/berlin-karlsruhe/",
+          "title": "BER to Karlsruhe Transfer | Fixed Price Minivan"
+        }
+      ],
+      "international": [
+        {
+          "h1": "Berlin Airport (BER) to Prague Transfer",
+          "url": "/transfer/berlin-prague/",
+          "title": "BER to Prague Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Karlovy Vary Transfer",
+          "url": "/transfer/berlin-karlovy-vary/",
+          "title": "BER to Karlovy Vary Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Brno Transfer",
+          "url": "/transfer/berlin-brno/",
+          "title": "BER to Brno Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Plzen Transfer",
+          "url": "/transfer/berlin-plzen/",
+          "title": "BER to Plzen Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Liberec Transfer",
+          "url": "/transfer/berlin-liberec/",
+          "title": "BER to Liberec Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Ostrava Transfer",
+          "url": "/transfer/berlin-ostrava/",
+          "title": "BER to Ostrava Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Vienna Transfer",
+          "url": "/transfer/berlin-vienna/",
+          "title": "BER to Vienna Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Linz Transfer",
+          "url": "/transfer/berlin-linz/",
+          "title": "BER to Linz Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Salzburg Transfer",
+          "url": "/transfer/berlin-salzburg/",
+          "title": "BER to Salzburg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Graz Transfer",
+          "url": "/transfer/berlin-graz/",
+          "title": "BER to Graz Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Innsbruck Transfer",
+          "url": "/transfer/berlin-innsbruck/",
+          "title": "BER to Innsbruck Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Amsterdam Transfer",
+          "url": "/transfer/berlin-amsterdam/",
+          "title": "BER to Amsterdam Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Utrecht Transfer",
+          "url": "/transfer/berlin-utrecht/",
+          "title": "BER to Utrecht Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to The Hague Transfer",
+          "url": "/transfer/berlin-the-hague/",
+          "title": "BER to The Hague Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Rotterdam Transfer",
+          "url": "/transfer/berlin-rotterdam/",
+          "title": "BER to Rotterdam Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Eindhoven Transfer",
+          "url": "/transfer/berlin-eindhoven/",
+          "title": "BER to Eindhoven Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Arnhem Transfer",
+          "url": "/transfer/berlin-arnhem/",
+          "title": "BER to Arnhem Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Nijmegen Transfer",
+          "url": "/transfer/berlin-nijmegen/",
+          "title": "BER to Nijmegen Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Groningen Transfer",
+          "url": "/transfer/berlin-groningen/",
+          "title": "BER to Groningen Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Brussels Transfer",
+          "url": "/transfer/berlin-brussels/",
+          "title": "BER to Brussels Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Antwerp Transfer",
+          "url": "/transfer/berlin-antwerp/",
+          "title": "BER to Antwerp Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Ghent Transfer",
+          "url": "/transfer/berlin-ghent/",
+          "title": "BER to Ghent Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Bruges Transfer",
+          "url": "/transfer/berlin-bruges/",
+          "title": "BER to Bruges Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Liege Transfer",
+          "url": "/transfer/berlin-liege/",
+          "title": "BER to Liege Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Luxembourg City Transfer",
+          "url": "/transfer/berlin-luxembourg-city/",
+          "title": "BER to Luxembourg City Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Zurich Transfer",
+          "url": "/transfer/berlin-zurich/",
+          "title": "BER to Zurich Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Basel Transfer",
+          "url": "/transfer/berlin-basel/",
+          "title": "BER to Basel Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Geneva Transfer",
+          "url": "/transfer/berlin-geneva/",
+          "title": "BER to Geneva Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Strasbourg Transfer",
+          "url": "/transfer/berlin-strasbourg/",
+          "title": "BER to Strasbourg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Metz Transfer",
+          "url": "/transfer/berlin-metz/",
+          "title": "BER to Metz Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Nancy Transfer",
+          "url": "/transfer/berlin-nancy/",
+          "title": "BER to Nancy Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Copenhagen Transfer",
+          "url": "/transfer/berlin-copenhagen/",
+          "title": "BER to Copenhagen Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Odense Transfer",
+          "url": "/transfer/berlin-odense/",
+          "title": "BER to Odense Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Aalborg Transfer",
+          "url": "/transfer/berlin-aalborg/",
+          "title": "BER to Aalborg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Malmo Transfer",
+          "url": "/transfer/berlin-malmo/",
+          "title": "BER to Malmo Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Trelleborg Transfer",
+          "url": "/transfer/berlin-trelleborg/",
+          "title": "BER to Trelleborg Transfer | Fixed Price Minivan"
+        },
+        {
+          "h1": "Berlin Airport (BER) to Ystad Transfer",
+          "url": "/transfer/berlin-ystad/",
+          "title": "BER to Ystad Transfer | Fixed Price Minivan"
+        }
+      ]
+    }
+  }
+}

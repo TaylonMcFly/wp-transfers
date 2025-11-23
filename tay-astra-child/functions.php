@@ -1,0 +1,202 @@
+<?php
+/**
+ * Theme functions for Tay Astra Child Theme
+ * 
+ * @package Tay Astra Child
+ * @version 1.0.0
+ * 
+ * Этот файл отвечает за:
+ * - Оптимизацию загрузки стилей и скриптов
+ * - Локализацию (языковой переключатель)
+ * - Настройку шаблона
+ * - Исправление конфликтов с Elementor
+ */
+// Remove unnecessary scripts and styles
+add_action('init', function() {
+    // Disable Gutenberg block styles
+    add_filter('use_block_editor_for_post', '__return_false', 10);
+    // Disable emoji scripts
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('wp_print_styles', 'print_emoji_styles');
+    add_filter('emoji_svg_url', '__return_false');
+}, 5);
+
+// Handle CSS optimization
+add_action('wp_enqueue_scripts', function() {
+    // Dequeue unnecessary styles
+    wp_dequeue_style('wp-block-library');
+    wp_dequeue_style('wp-block-library-theme');
+    wp_dequeue_style('wc-block-style');
+    
+    // Dequeue Astra theme scripts if not needed
+    wp_dequeue_script('astra-theme-js');
+    wp_dequeue_script('astra-addon-js');
+    
+    // Dequeue jQuery if not required by theme/plugins
+    if (!is_admin()) {
+        // wp_deregister_script('jquery');
+    }
+    
+        // Enqueue modern content styles
+        wp_enqueue_style(
+            'tay-content-styles',
+            get_stylesheet_directory_uri() . '/assets/css/content-styles.css',
+            ['tay-custom-css'],
+            filemtime(get_stylesheet_directory() . '/assets/css/content-styles.css')
+        );
+}, 20);
+
+// Load theme styles with async loading
+add_action('wp_enqueue_scripts', function() {
+    // Theme styles
+    wp_enqueue_style(
+        'tay-custom-css', 
+        get_stylesheet_directory_uri() . '/assets/css/custom.css', 
+        [], 
+        filemtime(get_stylesheet_directory() . '/assets/css/custom.css') // Version based on file modification time
+    );
+    
+    // Font Awesome (load only solid icons to reduce size)
+    wp_enqueue_style(
+        'font-awesome', 
+        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/solid.min.css', 
+        [], 
+        '6.5.0'
+    );
+}, 30);
+
+// Make CSS loading asynchronous
+add_filter('style_loader_tag', function($tag, $handle, $href) {
+    $async_styles = ['tay-custom-css', 'font-awesome'];
+    if (in_array($handle, $async_styles)) {
+        return "<link rel='preload' as='style' href='$href' onload=\"this.onload=null;this.rel='stylesheet'\">" . 
+               "<noscript><link rel='stylesheet' href='$href'></noscript>";
+    }
+    return $tag;
+}, 10, 3);
+
+// Handle JavaScript optimization
+add_action('wp_enqueue_scripts', function() {
+    // Theme custom script (only if file exists)
+    $custom_js_path = get_stylesheet_directory() . '/assets/js/custom.js';
+    if (file_exists($custom_js_path)) {
+        wp_enqueue_script(
+            'tay-custom-js',
+            get_stylesheet_directory_uri() . '/assets/js/custom.js',
+            [], 
+            filemtime($custom_js_path),
+            true
+        );
+        
+        // === Локализация для языкового переключателя ===
+        $lang_file_path = get_stylesheet_directory_uri() . '/languages.json';
+        
+        // Локализация для custom.js
+        wp_localize_script('tay-custom-js', 'T4A_LANG_DATA', array(
+            'lang_url' => $lang_file_path,
+            'plugin_lang_url' => $lang_file_path
+        ));
+        
+        // Локализация AJAX для custom.js
+        wp_localize_script('tay-custom-js', 'T4A_AJAX', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('t4a-ajax-nonce')
+        ));
+        // === Конец локализации ===
+    }
+}, 40);
+
+// Defer JavaScript loading
+add_filter('script_loader_tag', function($tag, $handle) {
+    $defer_scripts = ['tay-custom-js'];
+    if (in_array($handle, $defer_scripts)) {
+        return str_replace(' src=', ' defer src=', $tag);
+    }
+    return $tag;
+}, 10, 2);
+
+// Language handling functions
+function get_current_lang() {
+    // Priority: GET parameter > Cookie > Browser > Default
+    $supported_langs = ['en', 'fr', 'ru', 'es', 'pt'];
+    
+    // Check GET parameter
+    if (isset($_GET['lang']) && in_array($_GET['lang'], $supported_langs)) {
+        $lang = sanitize_text_field($_GET['lang']);
+        setcookie('lang', $lang, time() + 3600 * 24 * 30, '/');
+        return $lang;
+    }
+    
+    // Check cookie
+    if (isset($_COOKIE['lang']) && in_array($_COOKIE['lang'], $supported_langs)) {
+        return sanitize_text_field($_COOKIE['lang']);
+    }
+    
+    // Check browser language
+    $browser_lang = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en', 0, 2);
+    if (in_array($browser_lang, $supported_langs)) {
+        return $browser_lang;
+    }
+    
+    // Default language
+    return 'en';
+}
+
+// Set lang attribute in html tag
+add_filter('language_attributes', function($output) {
+    $lang = get_current_lang();
+    return str_replace('lang="en"', 'lang="' . esc_attr($lang) . '"', $output);
+});
+
+function register_custom_menu() {
+    register_nav_menu('primary-menu', __('Primary Menu'));
+}
+add_action('init', 'register_custom_menu');
+
+// Всегда загружаем jQuery, если активирован Elementor
+add_action('wp_enqueue_scripts', 'tay_astra_child_ensure_jquery_for_elementor', 5);
+function tay_astra_child_ensure_jquery_for_elementor() {
+    if (defined('ELEMENTOR_VERSION')) {
+        wp_enqueue_script('jquery');
+        wp_enqueue_script('jquery-ui-core');
+    }
+}
+
+// Исправление конфликтов с jQuery UI в Elementor
+add_action('wp_footer', 'tay_astra_child_elementor_jquery_fixes');
+function tay_astra_child_elementor_jquery_fixes() {
+    if (defined('ELEMENTOR_VERSION')) {
+        ?>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем, загружен ли jQuery UI sortable
+            if (typeof jQuery !== 'undefined' && typeof jQuery.ui !== 'undefined' && jQuery.ui.sortable) {
+                // Проверяем, не переопределён ли уже sortable
+                if (!jQuery.ui.sortable.prototype._t4a_fixed) {
+                    var originalMouseDrag = jQuery.ui.sortable.prototype._mouseDrag;
+                    jQuery.ui.sortable.prototype._mouseDrag = function(event) {
+                        try {
+                            return originalMouseDrag.apply(this, arguments);
+                        } catch (e) {
+                            console.warn('Sortable error ignored:', e);
+                            return false;
+                        }
+                    };
+                    // Помечаем как исправленный
+                    jQuery.ui.sortable.prototype._t4a_fixed = true;
+                }
+            }
+        });
+        </script>
+        <?php
+    }
+}
+
+/**
+ * Гарантируем загрузку jQuery в редакторе Elementor
+ */
+add_action('elementor/editor/before_enqueue_scripts', 'tay_astra_child_ensure_jquery_in_elementor_editor');
+function tay_astra_child_ensure_jquery_in_elementor_editor() {
+    wp_enqueue_script('jquery');
+    wp_enqueue_script('jquery-ui-core');
+}
