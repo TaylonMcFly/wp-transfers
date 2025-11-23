@@ -81,6 +81,15 @@
                         <?php _e('Book & Proceed to Payment', 'taylon-transfer-ultimate'); ?>
                     </button>
                 </div>
+                <div class="ttu-payment-info">
+                    <p class="ttu-payment-methods">
+                        <strong><?php _e('Secure Payment Methods:', 'taylon-transfer-ultimate'); ?></strong>
+                        <span class="ttu-payment-icons">
+                            <i class="ttu-payment-icon">💳</i>
+                            <i class="ttu-payment-icon">🔒</i>
+                        </span>
+                    </p>
+                </div>
             </div>
 
             <div id="quote-result" class="ttu-quote-result" style="display: none;">
@@ -146,5 +155,29 @@
 .ttu-btn-primary:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+.ttu-payment-info {
+    text-align: center;
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.ttu-payment-methods {
+    margin: 0;
+    font-size: 14px;
+    color: #6c757d;
+}
+
+.ttu-payment-icons {
+    margin-left: 8px;
+}
+
+.ttu-payment-icon {
+    margin: 0 3px;
+    font-size: 16px;
 }
 </style>

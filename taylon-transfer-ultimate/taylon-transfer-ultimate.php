@@ -44,6 +44,9 @@ class Taylon_Transfer_Ultimate {
         
         // Загрузка классов
         self::load_classes();
+        
+        // Добавляем обработку страниц бронирования
+        add_action('template_redirect', [__CLASS__, 'handle_booking_pages']);
     }
     
     public static function activate() {
@@ -74,6 +77,11 @@ class Taylon_Transfer_Ultimate {
             special_requests text,
             booking_reference varchar(20) NOT NULL,
             status varchar(20) DEFAULT 'pending',
+            payment_id varchar(100),
+            payment_status varchar(20) DEFAULT 'pending',
+            payment_amount decimal(10,2),
+            payment_currency varchar(10) DEFAULT 'eur',
+            payment_method varchar(20),
             created_at datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
             PRIMARY KEY  (id)
         ) $charset_collate;";
@@ -498,10 +506,35 @@ class Taylon_Transfer_Ultimate {
         require_once TTU_PLUGIN_DIR . 'includes/class-vehicle-manager.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-booking-system.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-ajax-handlers.php';
+        require_once TTU_PLUGIN_DIR . 'includes/class-stripe-integration.php';
         
         self::get_instance('vehicle_manager');
         self::get_instance('booking_system');
         self::get_instance('ajax_handlers');
+        self::get_instance('stripe_integration');
+    }
+    
+    /**
+     * Обработка страниц бронирования
+     */
+    public static function handle_booking_pages() {
+        $current_url = $_SERVER['REQUEST_URI'] ?? '';
+        
+        // Обработка страницы успешного бронирования
+        if (strpos($current_url, '/booking-success') !== false || strpos($current_url, 'booking-success') !== false) {
+            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-success.php')) {
+                include TTU_PLUGIN_DIR . 'templates/booking-success.php';
+                exit;
+            }
+        }
+        
+        // Обработка страницы отмены бронирования
+        if (strpos($current_url, '/booking-cancelled') !== false || strpos($current_url, 'booking-cancelled') !== false) {
+            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-cancelled.php')) {
+                include TTU_PLUGIN_DIR . 'templates/booking-cancelled.php';
+                exit;
+            }
+        }
     }
     
     public static function get_instance($class) {
