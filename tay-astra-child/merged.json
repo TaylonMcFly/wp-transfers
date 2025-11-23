@@ -184,7 +184,7 @@
     "demo_vehicle_smart4": "Smart Forfour (Urban)",
     "demo_vehicle_bmwx5": "BMW X5 (Premium SUV)",
     "all_vehicles": "All Vehicles",
-    "fast_booking": "Fast Booking – 5 minutes to confirm",
+    "fast_booking": "Booking",
     "price_loading": "Calculating price...",
     "booking_success": "Your booking has been saved. We will contact you shortly.",
     "booking_error": "Something went wrong. Please try again."
@@ -364,7 +364,7 @@
     "demo_vehicle_smart4": "Smart Forfour (Городской)",
     "demo_vehicle_bmwx5": "BMW X5 (Премиум‑внедорожник)",
     "all_vehicles": "Все транспортные средства",
-    "fast_booking": "Быстрое бронирование – подтверждение за 5 минут",
+    "fast_booking": "Бронирование",
     "price_loading": "Идет расчёт цены…",
     "booking_success": "Бронирование сохранено. Мы свяжемся с вами в ближайшее время.",
     "booking_error": "Что‑то пошло не так. Пожалуйста, попробуйте ещё раз."
@@ -544,7 +544,7 @@
     "demo_vehicle_smart4": "Smart Forfour (Urbain)",
     "demo_vehicle_bmwx5": "BMW X5 (SUV Premium)",
     "all_vehicles": "Tous les véhicules",
-    "fast_booking": "Réservation rapide – confirmation en 5 minutes",
+    "fast_booking": "Réservation",
     "price_loading": "Calcul du prix...",
     "booking_success": "Votre réservation a été enregistrée. Nous vous contacterons rapidement.",
     "booking_error": "Une erreur s’est produite. Veuillez réessayer."
@@ -724,7 +724,7 @@
     "demo_vehicle_smart4": "Smart Forfour (Urbano)",
     "demo_vehicle_bmwx5": "BMW X5 (SUV Premium)",
     "all_vehicles": "Todos los vehículos",
-    "fast_booking": "Reserva rápida – confirmación en 5 minutos",
+    "fast_booking": "Reserva",
     "price_loading": "Calculando precio...",
     "booking_success": "Su reserva ha sido guardada. Nos pondremos en contacto pronto.",
     "booking_error": "Algo salió mal. Por favor, inténtalo de nuevo."
@@ -904,7 +904,7 @@
     "demo_vehicle_smart4": "Smart Forfour (Urbano)",
     "demo_vehicle_bmwx5": "BMW X5 (SUV Premium)",
     "all_vehicles": "Todos os veículos",
-    "fast_booking": "Reserva rápida – confirmação em 5 minutos",
+    "fast_booking": "Reserva",
     "price_loading": "Calculando preço...",
     "booking_success": "Sua reserva foi salva. Entraremos em contato em breve.",
     "booking_error": "Algo deu errado. Por favor, tente novamente."

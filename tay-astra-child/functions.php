@@ -192,6 +192,28 @@ function tay_astra_child_elementor_jquery_fixes() {
     }
 }
 
+// Отключаем стандартный заголовок страницы для маршрутов
+add_action('template_redirect', 'tay_astra_remove_page_title');
+function tay_astra_remove_page_title() {
+    // Проверяем, является ли текущая страница страницей маршрута
+    $current_url = $_SERVER['REQUEST_URI'] ?? '';
+    if (strpos($current_url, '/transfer/') !== false || 
+        strpos($current_url, '/berlin-') !== false ||
+        strpos($current_url, '-berlin') !== false ||
+        strpos($current_url, '/areas-covered/') !== false ||
+        strpos($current_url, '/districts/') !== false) {
+        
+        // Отключаем заголовок страницы Astra
+        add_filter('astra_show_page_header', '__return_false');
+        add_filter('astra_the_title_enabled', '__return_false');
+        
+        // Также можно использовать CSS для скрытия заголовка, если фильтры не работают
+        add_action('wp_head', function() {
+            echo '<style>.ast-no-thumbnail .entry-header, .entry-header .entry-title { display: none !important; }</style>';
+        });
+    }
+}
+
 /**
  * Гарантируем загрузку jQuery в редакторе Elementor
  */

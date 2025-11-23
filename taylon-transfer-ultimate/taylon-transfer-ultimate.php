@@ -520,6 +520,14 @@ class Taylon_Transfer_Ultimate {
     public static function handle_booking_pages() {
         $current_url = $_SERVER['REQUEST_URI'] ?? '';
         
+        // Обработка страницы бронирования
+        if (strpos($current_url, '/book') !== false || strpos($current_url, 'book') !== false) {
+            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-page.php')) {
+                include TTU_PLUGIN_DIR . 'templates/booking-page.php';
+                exit;
+            }
+        }
+        
         // Обработка страницы успешного бронирования
         if (strpos($current_url, '/booking-success') !== false || strpos($current_url, 'booking-success') !== false) {
             if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-success.php')) {

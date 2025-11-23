@@ -185,6 +185,7 @@
     "demo_vehicle_bmwx5": "BMW X5 (Premium SUV)",
     "all_vehicles": "All Vehicles",
     "fast_booking": "Booking",
+    "booking": "Booking",
     "price_loading": "Calculating price...",
     "booking_success": "Your booking has been saved. We will contact you shortly.",
     "booking_error": "Something went wrong. Please try again."
@@ -365,6 +366,7 @@
     "demo_vehicle_bmwx5": "BMW X5 (Премиум‑внедорожник)",
     "all_vehicles": "Все транспортные средства",
     "fast_booking": "Бронирование",
+    "booking": "Бронирование",
     "price_loading": "Идет расчёт цены…",
     "booking_success": "Бронирование сохранено. Мы свяжемся с вами в ближайшее время.",
     "booking_error": "Что‑то пошло не так. Пожалуйста, попробуйте ещё раз."
@@ -545,6 +547,7 @@
     "demo_vehicle_bmwx5": "BMW X5 (SUV Premium)",
     "all_vehicles": "Tous les véhicules",
     "fast_booking": "Réservation",
+    "booking": "Réservation",
     "price_loading": "Calcul du prix...",
     "booking_success": "Votre réservation a été enregistrée. Nous vous contacterons rapidement.",
     "booking_error": "Une erreur s’est produite. Veuillez réessayer."
@@ -725,6 +728,7 @@
     "demo_vehicle_bmwx5": "BMW X5 (SUV Premium)",
     "all_vehicles": "Todos los vehículos",
     "fast_booking": "Reserva",
+    "booking": "Reserva",
     "price_loading": "Calculando precio...",
     "booking_success": "Su reserva ha sido guardada. Nos pondremos en contacto pronto.",
     "booking_error": "Algo salió mal. Por favor, inténtalo de nuevo."
@@ -905,6 +909,7 @@
     "demo_vehicle_bmwx5": "BMW X5 (SUV Premium)",
     "all_vehicles": "Todos os veículos",
     "fast_booking": "Reserva",
+    "booking": "Reserva",
     "price_loading": "Calculando preço...",
     "booking_success": "Sua reserva foi salva. Entraremos em contato em breve.",
     "booking_error": "Algo deu errado. Por favor, tente novamente."
