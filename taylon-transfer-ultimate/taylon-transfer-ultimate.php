@@ -41,6 +41,7 @@ class Taylon_Transfer_Ultimate {
         add_shortcode('ttu_book_online', [__CLASS__, 'book_online_shortcode']);
         add_shortcode('ttu_service_list', [__CLASS__, 'service_list_shortcode']);
         add_shortcode('ttu_route_map', [__CLASS__, 'route_map_shortcode']);
+        add_shortcode('ttu_service_areas_map', [__CLASS__, 'service_areas_map_shortcode']);
         
         // Загрузка классов
         self::load_classes();
@@ -411,6 +412,12 @@ class Taylon_Transfer_Ultimate {
     public static function route_map_shortcode($atts) {
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/route-map.php';
+        return ob_get_clean();
+    }
+    
+    public static function service_areas_map_shortcode($atts) {
+        ob_start();
+        include TTU_PLUGIN_DIR . 'templates/service-areas-map.php';
         return ob_get_clean();
     }
     
