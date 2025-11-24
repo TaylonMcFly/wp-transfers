@@ -25,7 +25,7 @@ class TTU_Demo_Content {
                 'hand_luggage' => 4,
                 'baby_seats' => 2,
                 'booster_seats' => 2,
-                'image' => '',
+                'image' => TTU_PLUGIN_URL . 'assets/images/v-class.jpg',
                 'active' => true
             ],
             [
@@ -37,7 +37,7 @@ class TTU_Demo_Content {
                 'hand_luggage' => 3,
                 'baby_seats' => 2,
                 'booster_seats' => 2,
-                'image' => '',
+                'image' => TTU_PLUGIN_URL . 'assets/images/vito.jpg',
                 'active' => true
             ],
             [
@@ -49,7 +49,7 @@ class TTU_Demo_Content {
                 'hand_luggage' => 3,
                 'baby_seats' => 2,
                 'booster_seats' => 2,
-                'image' => '',
+                'image' => TTU_PLUGIN_URL . 'assets/images/multivan.jpg',
                 'active' => true
             ],
             [
@@ -61,7 +61,7 @@ class TTU_Demo_Content {
                 'hand_luggage' => 3,
                 'baby_seats' => 2,
                 'booster_seats' => 2,
-                'image' => '',
+                'image' => TTU_PLUGIN_URL . 'assets/images/eqv.jpg',
                 'active' => true
             ]
         ];

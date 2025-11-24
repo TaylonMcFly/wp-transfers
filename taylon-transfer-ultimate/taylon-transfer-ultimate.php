@@ -490,7 +490,8 @@ class Taylon_Transfer_Ultimate {
             'ttu_booking_form',
             'ttu_quote_form',
             'ttu_vehicles_grid',
-            'ttu_contact_form'
+            'ttu_contact_form',
+            'ttu_route_map'
         ];
         
         foreach ($shortcodes as $shortcode) {

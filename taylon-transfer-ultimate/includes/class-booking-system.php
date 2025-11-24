@@ -93,7 +93,23 @@ class TTU_Booking_System {
         // Генерируем уникальный номер бронирования
         $booking_reference = 'BKG-' . strtoupper(substr(md5(uniqid()), 0, 6));
         
-        // Сохраняем в базу данных
+        // Получаем цену для бронирования
+        $vehicles = get_option('ttu_vehicles', []);
+        $selected_vehicle = null;
+        foreach ($vehicles as $vehicle) {
+            if ($vehicle['name'] === $vehicle_type) {
+                $selected_vehicle = $vehicle;
+                break;
+            }
+        }
+        
+        if (!$selected_vehicle) {
+            wp_send_json_error(__('Invalid vehicle type selected.', 'taylon-transfer-ultimate'));
+        }
+        
+        $price = $booking_type === 'airport' ? $selected_vehicle['short_price'] : $selected_vehicle['long_price'];
+        
+        // Сохраняем в базу данных со статусом ожидания оплаты
         global $wpdb;
         $table_name = $wpdb->prefix . 'ttu_bookings';
         
@@ -116,28 +132,106 @@ class TTU_Booking_System {
             'phone' => $phone,
             'special_requests' => $special_requests,
             'booking_reference' => $booking_reference,
-            'status' => 'pending'
+            'status' => 'pending_payment', // Новый статус для ожидания оплаты
+            'payment_amount' => $price,
+            'payment_currency' => 'eur',
+            'payment_method' => 'stripe'
         ], [
             '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', 
-            '%s', '%s', '%s', '%s', '%s', '%s', '%s'
+            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s'
         ]);
         
         if ($result !== false) {
-            // Отправка email клиенту
-            $client_subject = __('Your booking has been confirmed', 'taylon-transfer-ultimate');
-            $client_body = sprintf(
-                __("Dear %s %s,\n\nYour booking with reference %s has been confirmed.\n\nPickup from: %s\nDropoff at: %s\nDate: %s\nTime: %s\nVehicle: %s\n\nWe will contact you shortly to confirm details.\n\nBest regards,\nTaylon Transfer Team",
-                'taylon-transfer-ultimate'),
-                $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location, 
-                $booking_date, $booking_time, $vehicle_type
-            );
+            $booking_id = $wpdb->insert_id;
             
-            wp_mail($email, $client_subject, $client_body);
+            // Проверяем, включена ли оплата через Stripe
+            $stripe_enabled = get_option('ttu_stripe_enabled', false);
+            $stripe_publishable_key = get_option('ttu_stripe_publishable_key', '');
+            $stripe_secret_key = get_option('ttu_stripe_secret_key', '');
             
-            wp_send_json_success([
-                'message' => __('Your booking has been submitted successfully. We will contact you shortly.', 'taylon-transfer-ultimate'),
-                'reference' => $booking_reference
-            ]);
+            if ($stripe_enabled && !empty($stripe_publishable_key) && !empty($stripe_secret_key)) {
+                // Инициализируем Stripe и создаем сессию оплаты
+                if (class_exists('Stripe\\Stripe')) {
+                    \Stripe\Stripe::setApiKey($stripe_secret_key);
+                    
+                    try {
+                        $session = \Stripe\Checkout\Session::create([
+                            'payment_method_types' => ['card'],
+                            'line_items' => [[
+                                'price_data' => [
+                                    'currency' => 'eur',
+                                    'product_data' => [
+                                        'name' => sprintf(
+                                            __('Transfer: %s to %s', 'taylon-transfer-ultimate'),
+                                            $pickup_location,
+                                            $dropoff_location
+                                        ),
+                                        'description' => sprintf(
+                                            __('Transfer from %s to %s on %s at %s', 'taylon-transfer-ultimate'),
+                                            $pickup_location,
+                                            $dropoff_location,
+                                            $booking_date,
+                                            $booking_time
+                                        ),
+                                    ],
+                                    'unit_amount' => $price * 100, // Stripe использует копейки
+                                ],
+                                'quantity' => 1,
+                            ]],
+                            'mode' => 'payment',
+                            'success_url' => home_url('/booking-success?booking_id=' . $booking_id . '&session_id={CHECKOUT_SESSION_ID}'),
+                            'cancel_url' => home_url('/booking-cancelled?booking_id=' . $booking_id),
+                            'customer_email' => $email,
+                            'metadata' => [
+                                'booking_id' => $booking_id,
+                                'booking_reference' => $booking_reference,
+                            ],
+                        ]);
+                        
+                        wp_send_json_success([
+                            'checkout_url' => $session->url,
+                            'booking_id' => $booking_id,
+                            'message' => __('Redirecting to secure payment page...', 'taylon-transfer-ultimate'),
+                        ]);
+                    } catch (\Exception $e) {
+                        // Если ошибка Stripe, удаляем запись бронирования и возвращаем ошибку
+                        $wpdb->delete($table_name, ['id' => $booking_id]);
+                        wp_send_json_error(__('Payment processing error: ', 'taylon-transfer-ultimate') . $e->getMessage());
+                    }
+                } else {
+                    // Stripe SDK не установлен, просто подтверждаем бронирование
+                    $client_subject = __('Your booking has been confirmed', 'taylon-transfer-ultimate');
+                    $client_body = sprintf(
+                        __("Dear %s %s,\n\nYour booking with reference %s has been confirmed.\n\nPickup from: %s\nDropoff at: %s\nDate: %s\nTime: %s\nVehicle: %s\n\nWe will contact you shortly to confirm details.\n\nBest regards,\nTaylon Transfer Team",
+                        'taylon-transfer-ultimate'),
+                        $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location, 
+                        $booking_date, $booking_time, $vehicle_type
+                    );
+                    
+                    wp_mail($email, $client_subject, $client_body);
+                    
+                    wp_send_json_success([
+                        'message' => __('Your booking has been submitted successfully. We will contact you shortly.', 'taylon-transfer-ultimate'),
+                        'reference' => $booking_reference
+                    ]);
+                }
+            } else {
+                // Stripe не включен, просто подтверждаем бронирование
+                $client_subject = __('Your booking has been confirmed', 'taylon-transfer-ultimate');
+                $client_body = sprintf(
+                    __("Dear %s %s,\n\nYour booking with reference %s has been confirmed.\n\nPickup from: %s\nDropoff at: %s\nDate: %s\nTime: %s\nVehicle: %s\n\nWe will contact you shortly to confirm details.\n\nBest regards,\nTaylon Transfer Team",
+                    'taylon-transfer-ultimate'),
+                    $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location, 
+                    $booking_date, $booking_time, $vehicle_type
+                );
+                
+                wp_mail($email, $client_subject, $client_body);
+                
+                wp_send_json_success([
+                    'message' => __('Your booking has been submitted successfully. We will contact you shortly.', 'taylon-transfer-ultimate'),
+                    'reference' => $booking_reference
+                ]);
+            }
         } else {
             wp_send_json_error(__('Failed to process your booking. Please try again.', 'taylon-transfer-ultimate'));
         }
