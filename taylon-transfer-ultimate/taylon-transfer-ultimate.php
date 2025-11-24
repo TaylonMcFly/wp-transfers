@@ -38,9 +38,15 @@ class Taylon_Transfer_Ultimate {
         add_shortcode('ttu_quote_form', [__CLASS__, 'quote_form_shortcode']);
         add_shortcode('ttu_vehicles_grid', [__CLASS__, 'vehicles_grid_shortcode']);
         add_shortcode('ttu_contact_form', [__CLASS__, 'contact_form_shortcode']);
+        add_shortcode('ttu_book_online', [__CLASS__, 'book_online_shortcode']);
+        add_shortcode('ttu_service_list', [__CLASS__, 'service_list_shortcode']);
+        add_shortcode('ttu_route_map', [__CLASS__, 'route_map_shortcode']);
         
         // Загрузка классов
         self::load_classes();
+        
+        // Добавляем обработку страниц бронирования
+        add_action('template_redirect', [__CLASS__, 'handle_booking_pages']);
     }
     
     public static function activate() {
@@ -71,6 +77,11 @@ class Taylon_Transfer_Ultimate {
             special_requests text,
             booking_reference varchar(20) NOT NULL,
             status varchar(20) DEFAULT 'pending',
+            payment_id varchar(100),
+            payment_status varchar(20) DEFAULT 'pending',
+            payment_amount decimal(10,2),
+            payment_currency varchar(10) DEFAULT 'eur',
+            payment_method varchar(20),
             created_at datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
             PRIMARY KEY  (id)
         ) $charset_collate;";
@@ -90,26 +101,60 @@ class Taylon_Transfer_Ultimate {
         dbDelta($sql_booking);
         dbDelta($sql_contact);
         
-        // НЕ устанавливаем демо-транспорты
-        // Администратор должен сам добавлять транспорты через админ-панель
-        // if (!get_option('ttu_vehicles')) {
-        //     $default_vehicles = [
-        //         [
-        //             'name' => 'Mercedes-Benz V-Class',
-        //             'short_price' => 35.00,
-        //             'long_price' => 65.00,
-        //             'passengers' => 7,
-        //             'luggage' => 4,
-        //             'hand_luggage' => 4,
-        //             'baby_seats' => 2,
-        //             'booster_seats' => 2,
-        //             'image' => TTU_PLUGIN_URL . 'assets/images/v-class.jpg',
-        //             'active' => true
-        //         ],
-        //         // ... другие транспорты
-        //     ];
-        //     update_option('ttu_vehicles', $default_vehicles);
-        // }
+        // Устанавливаем демо-транспорты при активации
+        if (!get_option('ttu_vehicles')) {
+            $default_vehicles = [
+                [
+                    'name' => 'Mercedes-Benz V-Class',
+                    'short_price' => 35.00,
+                    'long_price' => 65.00,
+                    'passengers' => 7,
+                    'luggage' => 4,
+                    'hand_luggage' => 4,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/v-class.jpg',
+                    'active' => true
+                ],
+                [
+                    'name' => 'Mercedes Vito',
+                    'short_price' => 28.00,
+                    'long_price' => 50.00,
+                    'passengers' => 6,
+                    'luggage' => 3,
+                    'hand_luggage' => 3,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/vito.jpg',
+                    'active' => true
+                ],
+                [
+                    'name' => 'Volkswagen Multivan T7',
+                    'short_price' => 28.00,
+                    'long_price' => 50.00,
+                    'passengers' => 6,
+                    'luggage' => 3,
+                    'hand_luggage' => 3,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/multivan.jpg',
+                    'active' => true
+                ],
+                [
+                    'name' => 'Mercedes EQV',
+                    'short_price' => 40.00,
+                    'long_price' => 75.00,
+                    'passengers' => 6,
+                    'luggage' => 3,
+                    'hand_luggage' => 3,
+                    'baby_seats' => 2,
+                    'booster_seats' => 2,
+                    'image' => TTU_PLUGIN_URL . 'assets/images/eqv.jpg',
+                    'active' => true
+                ]
+            ];
+            update_option('ttu_vehicles', $default_vehicles);
+        }
         
         flush_rewrite_rules();
     }
@@ -351,6 +396,24 @@ class Taylon_Transfer_Ultimate {
         return ob_get_clean();
     }
     
+    public static function book_online_shortcode($atts) {
+        ob_start();
+        include TTU_PLUGIN_DIR . 'templates/book-online.php';
+        return ob_get_clean();
+    }
+    
+    public static function service_list_shortcode($atts) {
+        ob_start();
+        include TTU_PLUGIN_DIR . 'templates/service-list.php';
+        return ob_get_clean();
+    }
+    
+    public static function route_map_shortcode($atts) {
+        ob_start();
+        include TTU_PLUGIN_DIR . 'templates/route-map.php';
+        return ob_get_clean();
+    }
+    
     public static function enqueue_frontend_scripts() {
         if (!self::has_plugin_shortcode() && !is_singular()) {
             return;
@@ -443,10 +506,43 @@ class Taylon_Transfer_Ultimate {
         require_once TTU_PLUGIN_DIR . 'includes/class-vehicle-manager.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-booking-system.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-ajax-handlers.php';
+        require_once TTU_PLUGIN_DIR . 'includes/class-stripe-integration.php';
         
         self::get_instance('vehicle_manager');
         self::get_instance('booking_system');
         self::get_instance('ajax_handlers');
+        self::get_instance('stripe_integration');
+    }
+    
+    /**
+     * Обработка страниц бронирования
+     */
+    public static function handle_booking_pages() {
+        $current_url = $_SERVER['REQUEST_URI'] ?? '';
+        
+        // Обработка страницы бронирования
+        if (strpos($current_url, '/book') !== false || strpos($current_url, 'book') !== false) {
+            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-page.php')) {
+                include TTU_PLUGIN_DIR . 'templates/booking-page.php';
+                exit;
+            }
+        }
+        
+        // Обработка страницы успешного бронирования
+        if (strpos($current_url, '/booking-success') !== false || strpos($current_url, 'booking-success') !== false) {
+            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-success.php')) {
+                include TTU_PLUGIN_DIR . 'templates/booking-success.php';
+                exit;
+            }
+        }
+        
+        // Обработка страницы отмены бронирования
+        if (strpos($current_url, '/booking-cancelled') !== false || strpos($current_url, 'booking-cancelled') !== false) {
+            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-cancelled.php')) {
+                include TTU_PLUGIN_DIR . 'templates/booking-cancelled.php';
+                exit;
+            }
+        }
     }
     
     public static function get_instance($class) {
