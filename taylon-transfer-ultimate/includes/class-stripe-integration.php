@@ -129,7 +129,7 @@ class TTU_Stripe_Integration {
             </form>
             
             <h2><?php _e('Webhook Configuration', 'taylon-transfer-ultimate'); ?></h2>
-            <p><?php _e('To receive payment notifications, configure your webhook endpoint in the Stripe Dashboard:', , 'taylon-transfer-ultimate'); ?></p>
+            <p><?php _e('To receive payment notifications, configure your webhook endpoint in the Stripe Dashboard:', 'taylon-transfer-ultimate'); ?></p>
             <p><code><?php echo esc_url(admin_url('admin-ajax.php?action=ttu_stripe_webhook')); ?></code></p>
             <p><?php _e('Events to listen for:', 'taylon-transfer-ultimate'); ?></p>
             <ul>
