@@ -37,13 +37,13 @@ add_action('wp_enqueue_scripts', function() {
         // wp_deregister_script('jquery');
     }
     
-        // Enqueue modern content styles
-        wp_enqueue_style(
-            'tay-content-styles',
-            get_stylesheet_directory_uri() . '/assets/css/content-styles.css',
-            ['tay-custom-css'],
-            filemtime(get_stylesheet_directory() . '/assets/css/content-styles.css')
-        );
+    // Enqueue modern content styles
+    wp_enqueue_style(
+        'tay-content-styles',
+        get_stylesheet_directory_uri() . '/assets/css/content-styles.css',
+        [],
+        filemtime(get_stylesheet_directory() . '/assets/css/content-styles.css')
+    );
 }, 20);
 
 // Load theme styles with async loading
@@ -75,6 +75,31 @@ add_filter('style_loader_tag', function($tag, $handle, $href) {
     return $tag;
 }, 10, 3);
 
+// Add critical CSS inlining
+function add_critical_css() {
+    if (is_front_page() || is_home()) {
+        echo '<style type="text/css">';
+        echo file_get_contents(get_stylesheet_directory() . '/assets/css/critical.css');
+        echo '</style>';
+    }
+}
+add_action('wp_head', 'add_critical_css', 1);
+
+// Add resource hints
+function add_resource_hints() {
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com">';
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
+    echo '<link rel="preconnect" href="https://maps.googleapis.com">';
+    echo '<link rel="preconnect" href="https://maps.gstatic.com" crossorigin>';
+}
+add_action('wp_head', 'add_resource_hints');
+
+// Optimize image loading
+function optimize_images($content) {
+    return str_replace('<img ', '<img loading="lazy" ', $content);
+}
+add_filter('the_content', 'optimize_images');
+
 // Handle JavaScript optimization
 add_action('wp_enqueue_scripts', function() {
     // Theme custom script (only if file exists)
@@ -89,12 +114,24 @@ add_action('wp_enqueue_scripts', function() {
         );
         
         // === Локализация для языкового переключателя ===
-        $lang_file_path = get_stylesheet_directory_uri() . '/languages.json';
+        $lang_file_path = get_stylesheet_directory() . '/languages.json';
         
-        // Локализация для custom.js
+        // Get only the current language data instead of the full file
+        $current_lang = get_current_lang();
+        $lang_data = [];
+        if (file_exists($lang_file_path)) {
+            $all_lang_data = json_decode(file_get_contents($lang_file_path), true);
+            if (isset($all_lang_data[$current_lang])) {
+                $lang_data = $all_lang_data[$current_lang];
+            }
+        }
+        
+        // Локализация для custom.js with only current language data
         wp_localize_script('tay-custom-js', 'T4A_LANG_DATA', array(
-            'lang_url' => $lang_file_path,
-            'plugin_lang_url' => $lang_file_path
+            'current_lang' => $current_lang,
+            'lang_data' => $lang_data,
+            'lang_url' => get_stylesheet_directory_uri() . '/languages.json',
+            'plugin_lang_url' => get_stylesheet_directory_uri() . '/languages.json'
         ));
         
         // Локализация AJAX для custom.js
@@ -114,6 +151,59 @@ add_filter('script_loader_tag', function($tag, $handle) {
     }
     return $tag;
 }, 10, 2);
+
+// Add long-term caching headers
+function add_cache_headers($headers, $wp_stats) {
+    if (isset($headers['Content-Type'])) {
+        if (strpos($headers['Content-Type'], 'text/css') !== false || 
+            strpos($headers['Content-Type'], 'application/javascript') !== false) {
+            $headers['Cache-Control'] = 'public, max-age=31536000, immutable'; // 1 year
+        } elseif (strpos($headers['Content-Type'], 'image/') !== false) {
+            $headers['Cache-Control'] = 'public, max-age=31536000, immutable'; // 1 year
+        }
+    }
+    return $headers;
+}
+add_filter('wp_resource_hints', 'add_cache_headers', 10, 2);
+
+// Optimize Google Maps loading
+function optimize_google_maps_loading() {
+    if (is_page_template('route-map.php') || has_shortcode(get_post()->post_content, 'ttu_route_map')) {
+        echo '<script>
+        function loadGoogleMapsAPI() {
+            const script = document.createElement("script");
+            script.src = "https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places&callback=initMap";
+            script.async = true;
+            script.defer = true;
+            document.head.appendChild(script);
+        }
+        // Load maps when needed
+        document.addEventListener("DOMContentLoaded", function() {
+            const mapElement = document.getElementById("ttu-interactive-map");
+            if (mapElement) {
+                // Load when user scrolls to map
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            loadGoogleMapsAPI();
+                            observer.unobserve(mapElement);
+                        }
+                    });
+                });
+                observer.observe(mapElement);
+            }
+        });
+        </script>';
+    }
+}
+add_action('wp_footer', 'optimize_google_maps_loading');
+
+// Remove query strings from static resources
+function remove_script_version($src) {
+    return remove_query_arg('ver', $src);
+}
+add_filter('script_loader_src', 'remove_script_version');
+add_filter('style_loader_src', 'remove_script_version');
 
 // Language handling functions
 function get_current_lang() {
