@@ -484,57 +484,25 @@ class Taylon_Transfer_Ultimate {
         $post = get_post();
         if (!$post || empty($post->post_content)) {
             return false;
-    }
-    
-    public static function has_shortcode_on_page($shortcodes) {
-        $post = get_post();
-        
-        if (!$post || empty($post->post_content)) {
-            return false;
         }
-        
-        foreach ($shortcodes as $shortcode) {
-            if (has_shortcode($post->post_content, $shortcode)) {
-                return true;
-            }
-        }
-        
-        return false;
-    }
-        }
-        
+
         $shortcodes = [
             'ttu_booking_form',
             'ttu_quote_form',
             'ttu_vehicles_grid',
             'ttu_contact_form',
+            'ttu_book_online',
+            'ttu_service_list',
             'ttu_route_map'
         ];
-        
+
         foreach ($shortcodes as $shortcode) {
             if (has_shortcode($post->post_content, $shortcode)) {
                 return true;
             }
         }
-        
+
         return false;
-    }
-    
-    public static function has_shortcode_on_page($shortcodes) {
-        $post = get_post();
-        
-        if (!$post || empty($post->post_content)) {
-            return false;
-        }
-        
-        foreach ($shortcodes as $shortcode) {
-            if (has_shortcode($post->post_content, $shortcode)) {
-                return true;
-            }
-        }
-        
-        return false;
-    }
     }
     
     private static function load_classes() {
