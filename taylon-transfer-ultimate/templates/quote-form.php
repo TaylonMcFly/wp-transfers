@@ -1,77 +1,178 @@
-<div class="ttu-container">
-    <div class="ttu-booking-widget">
-        <div class="ttu-widget-header">
-            <h2><?php _e('Book Your Transfer', 'taylon-transfer-ultimate'); ?></h2>
-            <p class="ttu-widget-subtitle"><?php _e('Choose your transfer type and get instant pricing', 'taylon-transfer-ultimate'); ?></p>
+<?php
+/**
+ * Standalone Quote Form Template.
+ * Includes HTML, CSS, and vanilla JavaScript for functionality.
+ */
+?>
+
+<style>
+    .ttu-quote-form-container {
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        max-width: 600px;
+        margin: 40px auto;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .ttu-quote-form-container h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 25px;
+    }
+    .ttu-form-group {
+        margin-bottom: 20px;
+    }
+    .ttu-form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #34495e;
+        font-weight: 500;
+    }
+    .ttu-form-group input[type="text"],
+    .ttu-form-group input[type="email"],
+    .ttu-form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+    }
+    .ttu-form-group input:focus,
+    .ttu-form-group textarea:focus {
+        outline: none;
+        border-color: #3498db;
+    }
+    .ttu-form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+    .ttu-quote-form-button {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .ttu-quote-form-button:hover {
+        background-color: #2980b9;
+    }
+    .ttu-form-message {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 6px;
+        text-align: center;
+        display: none; /* Hidden by default */
+    }
+    .ttu-form-message.success {
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    .ttu-form-message.error {
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+</style>
+
+<div id="ttu-quote-form-wrapper" class="ttu-quote-form-container">
+    <h2><?php _e('Request a Quote', 'taylon-transfer-ultimate'); ?></h2>
+    <form id="ttu-quote-form">
+        <div class="ttu-form-group">
+            <label for="ttu_name"><?php _e('Full Name', 'taylon-transfer-ultimate'); ?></label>
+            <input type="text" id="ttu_name" name="name" required>
         </div>
-        
-        <form id="ttu-booking-quote" class="ttu-quote-form">
-            <div class="ttu-form-group">
-                <label for="booking-type" data-i18n="transfer_type"><?php _e('Transfer Type', 'taylon-transfer-ultimate'); ?></label>
-                <select id="booking-type" name="booking_type" class="ttu-select" required>
-                    <option value="airport" data-i18n="airport_transfer"><?php _e('Airport Transfer', 'taylon-transfer-ultimate'); ?></option>
-                    <option value="long-distance" data-i18n="long_distance"><?php _e('Long Distance', 'taylon-transfer-ultimate'); ?></option>
-                </select>
-            </div>
-            
-            <div class="ttu-form-row">
-                <div class="ttu-form-group">
-                    <label for="pickup-location" data-i18n="pickup_location"><?php _e('Pickup Location', 'taylon-transfer-ultimate'); ?></label>
-                    <input type="text" id="pickup-location" name="pickup_location" required>
-                </div>
-                <div class="ttu-form-group">
-                    <label for="dropoff-location" data-i18n="dropoff_location"><?php _e('Dropoff Location', 'taylon-transfer-ultimate'); ?></label>
-                    <input type="text" id="dropoff-location" name="dropoff_location" required>
-                </div>
-            </div>
-            
-            <div class="ttu-form-group">
-                <label for="vehicle-type" data-i18n="vehicle_type"><?php _e('Vehicle Type', 'taylon-transfer-ultimate'); ?></label>
-                <select id="vehicle-type" name="vehicle_type" class="ttu-select" required>
-                    <option value=""><?php _e('Select Vehicle', 'taylon-transfer-ultimate'); ?></option>
-                    <?php 
-                    $vehicles = get_option('ttu_vehicles', []);
-                    foreach ($vehicles as $vehicle): 
-                        if (!empty($vehicle['active'])): ?>
-                            <option value="<?php echo esc_attr($vehicle['name']); ?>">
-                                <?php echo esc_html($vehicle['name']); ?>
-                            </option>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            
-            <div class="ttu-form-group">
-                <button type="submit" class="ttu-btn ttu-btn-primary" data-i18n="get_quote">
-                    <?php _e('Calculate Price', 'taylon-transfer-ultimate'); ?>
-                </button>
-            </div>
-            
-            <div id="quote-result" class="ttu-quote-result" style="display: none;">
-                <div class="ttu-quote-details">
-                    <div class="ttu-quote-item">
-                        <span class="ttu-quote-label"><?php _e('From:', 'taylon-transfer-ultimate'); ?></span>
-                        <span id="quote-from" class="ttu-quote-value"></span>
-                    </div>
-                    <div class="ttu-quote-item">
-                        <span class="ttu-quote-label"><?php _e('To:', 'taylon-transfer-ultimate'); ?></span>
-                        <span id="quote-to" class="ttu-quote-value"></span>
-                    </div>
-                    <div class="ttu-quote-item">
-                        <span class="ttu-quote-label"><?php _e('Vehicle:', 'taylon-transfer-ultimate'); ?></span>
-                        <span id="quote-vehicle" class="ttu-quote-value"></span>
-                    </div>
-                    <div class="ttu-quote-item ttu-price-container">
-                        <span class="ttu-quote-label"><?php _e('Total:', 'taylon-transfer-ultimate'); ?></span>
-                        <span id="quote-amount" class="ttu-quote-price"></span>
-                    </div>
-                </div>
-                <div class="ttu-quote-actions">
-                    <a href="<?php echo esc_url(home_url('/book')); ?>" class="ttu-btn ttu-btn-secondary" data-i18n="book_now">
-                        <?php _e('Book Now', 'taylon-transfer-ultimate'); ?>
-                    </a>
-                </div>
-            </div>
-        </form>
-    </div>
+        <div class="ttu-form-group">
+            <label for="ttu_email"><?php _e('Email Address', 'taylon-transfer-ultimate'); ?></label>
+            <input type="email" id="ttu_email" name="email" required>
+        </div>
+        <div class="ttu-form-group">
+            <label for="ttu_phone"><?php _e('Phone Number (Optional)', 'taylon-transfer-ultimate'); ?></label>
+            <input type="text" id="ttu_phone" name="phone">
+        </div>
+        <div class="ttu-form-group">
+            <label for="ttu_message"><?php _e('Your Message', 'taylon-transfer-ultimate'); ?></label>
+            <textarea id="ttu_message" name="message" required></textarea>
+        </div>
+        <button type="submit" class="ttu-quote-form-button"><?php _e('Send Request', 'taylon-transfer-ultimate'); ?></button>
+    </form>
+    <div id="ttu-form-message" class="ttu-form-message"></div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('ttu-quote-form');
+    const messageDiv = document.getElementById('ttu-form-message');
+
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(form);
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.textContent = '<?php _e('Sending...', 'taylon-transfer-ultimate'); ?>';
+
+            // Basic AJAX request without jQuery
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '<?php echo esc_url(admin_url('admin-ajax.php')); ?>');
+            
+            const data = new URLSearchParams();
+            for (const pair of formData) {
+                data.append(pair[0], pair[1]);
+            }
+            data.append('action', 'ttu_handle_quote_submission');
+            data.append('nonce', '<?php echo wp_create_nonce('ttu_ajax_nonce'); ?>');
+
+            xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+            
+            xhr.onload = function() {
+                button.disabled = false;
+                button.textContent = '<?php _e('Send Request', 'taylon-transfer-ultimate'); ?>';
+                
+                messageDiv.style.display = 'block';
+                messageDiv.className = 'ttu-form-message'; // Reset classes
+
+                if (xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        if (response.success) {
+                            messageDiv.classList.add('success');
+                            messageDiv.textContent = response.data.message;
+                            form.reset();
+                        } else {
+                            messageDiv.classList.add('error');
+                            messageDiv.textContent = response.data.message || '<?php _e('An unknown error occurred.', 'taylon-transfer-ultimate'); ?>';
+                        }
+                    } catch (e) {
+                        messageDiv.classList.add('error');
+                        messageDiv.textContent = '<?php _e('An error occurred while parsing the response.', 'taylon-transfer-ultimate'); ?>';
+                    }
+                } else {
+                    messageDiv.classList.add('error');
+                    messageDiv.textContent = '<?php _e('A server error occurred. Please try again later.', 'taylon-transfer-ultimate'); ?>' + ` (Status: ${xhr.status})`;
+                }
+            };
+            
+            xhr.onerror = function() {
+                button.disabled = false;
+                button.textContent = '<?php _e('Send Request', 'taylon-transfer-ultimate'); ?>';
+                messageDiv.style.display = 'block';
+                messageDiv.className = 'ttu-form-message error';
+                messageDiv.textContent = '<?php _e('A network error occurred. Please check your connection.', 'taylon-transfer-ultimate'); ?>';
+            };
+
+            xhr.send(data);
+        });
+    }
+});
+</script>
