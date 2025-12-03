@@ -1,21 +1,29 @@
 ```
-# Compiled and build artifacts
-*.css.map
-*.min.css
-*.min.js
-*.js.map
-dist/
-build/
-# Dependencies
-node_modules/
+# Backup files
+*.bak
+
 # Logs and temp files
 *.log
 *.tmp
-# Editors
-.vscode/
-.idea/
+*.swp
+
 # Environment
 .env
 .env.local
-.env.*
+*.env.*
+
+# Editors
+.vscode/
+.idea/
+
+# Dependencies
+node_modules/
+vendor/
+composer.lock
+
+# WordPress specific
+wp-content/cache/
+*.log
+.DS_Store
+Thumbs.db
 ```

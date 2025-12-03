@@ -90,6 +90,19 @@ class TTU_Booking_System {
             wp_send_json_error(__('Invalid email address', 'taylon-transfer-ultimate'));
         }
         
+        // Проверяем доступность транспортного средства для указанной даты и времени
+        $fleet_management = Taylon_Transfer_Ultimate::get_instance('fleet_management');
+        $available_vehicles = $fleet_management->get_fleet_availability_for_booking($booking_date, $booking_time);
+        
+        // Если доступны транспортные средства, используем первое доступное
+        $assigned_vehicle_id = null;
+        if (!empty($available_vehicles['data']->vehicles)) {
+            $available_vehicle = $available_vehicles['data']->vehicles[0];
+            $assigned_vehicle_id = $available_vehicle->id;
+        } else {
+            wp_send_json_error(__('No vehicles available for the selected date and time', 'taylon-transfer-ultimate'));
+        }
+        
         // Генерируем уникальный номер бронирования
         $booking_reference = 'BKG-' . strtoupper(substr(md5(uniqid()), 0, 6));
         
@@ -135,14 +148,26 @@ class TTU_Booking_System {
             'status' => 'pending_payment', // Новый статус для ожидания оплаты
             'payment_amount' => $price,
             'payment_currency' => 'eur',
-            'payment_method' => 'stripe'
+            'payment_method' => 'stripe',
+            'assigned_vehicle_id' => $assigned_vehicle_id // Назначаем транспортное средство
         ], [
             '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', 
-            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s'
+            '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s', '%d'
         ]);
         
         if ($result !== false) {
             $booking_id = $wpdb->insert_id;
+            
+            // Обновляем статус транспортного средства на "в использовании"
+            if ($assigned_vehicle_id) {
+                $wpdb->update(
+                    $wpdb->prefix . 'ttu_fleet',
+                    ['status' => 'in_use'],
+                    ['id' => $assigned_vehicle_id],
+                    ['%s'],
+                    ['%d']
+                );
+            }
             
             // Проверяем, включена ли оплата через Stripe
             $stripe_enabled = get_option('ttu_stripe_enabled', false);

@@ -82,6 +82,8 @@ class Taylon_Transfer_Ultimate {
             payment_amount decimal(10,2),
             payment_currency varchar(10) DEFAULT 'eur',
             payment_method varchar(20),
+            assigned_vehicle_id int(11),
+            trip_id int(11),
             created_at datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
             PRIMARY KEY  (id)
         ) $charset_collate;";
@@ -542,11 +544,13 @@ class Taylon_Transfer_Ultimate {
         require_once TTU_PLUGIN_DIR . 'includes/class-booking-system.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-ajax-handlers.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-stripe-integration.php';
+        require_once TTU_PLUGIN_DIR . 'includes/class-fleet-management.php';
         
         self::get_instance('vehicle_manager');
         self::get_instance('booking_system');
         self::get_instance('ajax_handlers');
         self::get_instance('stripe_integration');
+        self::get_instance('fleet_management');
     }
     
     /**
