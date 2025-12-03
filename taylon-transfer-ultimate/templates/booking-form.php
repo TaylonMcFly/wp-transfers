@@ -1,10 +1,21 @@
 <div class="ttu-container">
     <div class="ttu-booking-widget">
+        <?php if (isset($shortcode_atts['show_title']) && $shortcode_atts['show_title']): ?>
         <div class="ttu-widget-header">
-            <h2><?php _e('Book Your Transfer', 'taylon-transfer-ultimate'); ?></h2>
+            <h2><?php echo esc_html($shortcode_atts['title']); ?></h2>
             <p class="ttu-widget-subtitle"><?php _e('Choose your transfer type and get instant pricing', 'taylon-transfer-ultimate'); ?></p>
         </div>
-
+        <?php endif; ?>
+        
+        <div class="ttu-payment-badge">
+            <div class="ttu-stripe-badge">
+                <span class="ttu-stripe-text"><?php _e('Secured by Stripe', 'taylon-transfer-ultimate'); ?></span>
+                <svg width="64" height="24" viewBox="0 0 64 24" class="ttu-stripe-logo">
+                    <path d="M10.1,11.2c0.3-0.8,0.8-1.5,1.5-2c0.7-0.5,1.5-0.8,2.3-0.8c0.9,0,1.7,0.3,2.3,0.8c0.6,0.5,1,1.2,1.3,2 c0.3,0.8,0.4,1.6,0.3,2.4c-0.1,0.8-0.3,1.6-0.7,2.3c-0.4,0.7-0.9,1.3-1.5,1.7c-0.6,0.4-1.3,0.7-2.1,0.8c-0.8,0.1-1.6,0-2.3-0.3 c-0.7-0.3-1.3-0.8-1.8-1.4c-0.5-0.6-0.8-1.4-0.9-2.2c-0.1-0.8,0-1.6,0.3-2.3L10.1,11.2z M12.1,14.8c-0.1,0.5,0,1,0.2,1.4 c0.2,0.4,0.5,0.7,0.9,0.9c0.4,0.2,0.8,0.3,1.3,0.3c0.4,0,0.8-0.1,1.1-0.3c0.4-0.2,0.6-0.5,0.8-0.9c0.2-0.4,0.3-0.8,0.2-1.3 c-0.1-0.5-0.3-0.9-0.6-1.2c-0.3-0.3-0.7-0.5-1.2-0.6c-0.5-0.1-0.9,0-1.3,0.2c-0.4,0.2-0.7,0.5-0.9,0.9C12.2,13.9,12.1,14.4,12.1,14.8 L12.1,14.8z" fill="#6772E5"/>
+                </svg>
+            </div>
+        </div>
+        
         <form id="ttu-booking-quote" class="ttu-quote-form">
             <div class="ttu-form-group">
                 <label for="booking-type" data-i18n="transfer_type"><?php _e('Transfer Type', 'taylon-transfer-ultimate'); ?></label>
