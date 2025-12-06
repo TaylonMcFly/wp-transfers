@@ -484,23 +484,6 @@ class Taylon_Transfer_Ultimate {
         $post = get_post();
         if (!$post || empty($post->post_content)) {
             return false;
-    }
-    
-    public static function has_shortcode_on_page($shortcodes) {
-        $post = get_post();
-        
-        if (!$post || empty($post->post_content)) {
-            return false;
-        }
-        
-        foreach ($shortcodes as $shortcode) {
-            if (has_shortcode($post->post_content, $shortcode)) {
-                return true;
-            }
-        }
-        
-        return false;
-    }
         }
         
         $shortcodes = [
@@ -534,7 +517,6 @@ class Taylon_Transfer_Ultimate {
         }
         
         return false;
-    }
     }
     
     private static function load_classes() {

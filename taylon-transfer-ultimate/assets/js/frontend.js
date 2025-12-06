@@ -182,6 +182,192 @@ document.addEventListener('DOMContentLoaded', function() {
     if (quoteForm) {
         setupQuoteForm(quoteForm);
     }
+    
+    // Инициализация формы бронирования из модального окна
+    const vehicleBookingForm = document.getElementById('ttu-vehicle-booking-form');
+    if (vehicleBookingForm) {
+        setupVehicleBookingForm(vehicleBookingForm);
+    }
+    
+    // Обработчик кнопок бронирования транспорта
+    const bookVehicleButtons = document.querySelectorAll('.ttu-book-vehicle-btn');
+    bookVehicleButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const vehicleName = this.getAttribute('data-vehicle');
+            const shortPrice = this.getAttribute('data-short-price');
+            const longPrice = this.getAttribute('data-long-price');
+            const passengers = this.getAttribute('data-passengers');
+            const luggage = this.getAttribute('data-luggage');
+            const handLuggage = this.getAttribute('data-hand-luggage');
+            const babySeats = this.getAttribute('data-baby-seats');
+            const boosterSeats = this.getAttribute('data-booster-seats');
+            
+            // Устанавливаем выбранное транспортное средство
+            document.getElementById('selected-vehicle').value = vehicleName;
+            
+            // Устанавливаем максимальное количество пассажиров и багажа
+            const passengersInput = document.getElementById('passengers_count');
+            const luggageInput = document.getElementById('luggage_count');
+            
+            passengersInput.max = passengers;
+            luggageInput.max = luggage;
+            
+            // Открываем модальное окно
+            const modal = document.getElementById('ttu-booking-modal');
+            modal.style.display = 'block';
+            
+            // Добавляем анимацию
+            setTimeout(() => {
+                modal.style.opacity = '1';
+            }, 10);
+        });
+    });
+    
+    // Обработчик закрытия модального окна
+    const modal = document.getElementById('ttu-booking-modal');
+    const closeModalBtn = document.querySelector('.ttu-modal-close');
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+    }
+    
+    // Закрытие модального окна при клике вне его
+    window.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+
+    // Функция обработки формы бронирования из модального окна
+    function setupVehicleBookingForm(form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = '<?php _e("Processing...", "taylon-transfer-ultimate"); ?>';
+            submitBtn.disabled = true;
+            
+            const formData = new FormData(form);
+            const postData = {
+                action: 'ttu_submit_booking',
+                nonce: ttuData.nonce,
+            };
+            
+            // Собираем все данные из формы
+            for (let [key, value] of formData.entries()) {
+                postData[key] = value;
+            }
+            
+            fetch(ttuData.ajax_url, {
+                method: 'POST',
+                body: new URLSearchParams(postData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.data.checkout_url) {
+                    window.location.href = data.data.checkout_url;
+                } else {
+                    alert(data.data || '<?php _e("An error occurred.", "taylon-transfer-ultimate"); ?>');
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('<?php _e("A critical error occurred. Please try again.", "taylon-transfer-ultimate"); ?>');
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            });
+        });
+    }
+
+    // Добавляем поддержку сохранения состояния формы
+    const bookingTypeSelect = document.getElementById('booking-type-modal');
+    if (bookingTypeSelect) {
+        bookingTypeSelect.addEventListener('change', function() {
+            localStorage.setItem('ttu_booking_type', this.value);
+        });
+
+        // Восстанавливаем последний выбранный тип
+        const savedType = localStorage.getItem('ttu_booking_type');
+        if (savedType) {
+            bookingTypeSelect.value = savedType;
+        }
+    }
+
+    // Инициализация состояния формы
+    if (bookingTypeSelect) {
+        bookingTypeSelect.dispatchEvent(new Event('change'));
+    }
+
+    // Добавляем обработчик для поля даты, чтобы убедиться, что минимальная дата - сегодня
+    const dateInput = document.getElementById('booking_date_modal');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+    }
+    
+    // Добавляем функцию для расчета цены в модальном окне
+    function calculatePriceInModal() {
+        const bookingType = document.getElementById('booking-type-modal').value;
+        const pickupLocation = document.getElementById('pickup-location-modal').value;
+        const dropoffLocation = document.getElementById('dropoff-location-modal').value;
+        const vehicleType = document.getElementById('selected-vehicle').value;
+        
+        if (!pickupLocation || !dropoffLocation || !vehicleType) {
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('action', 'ttu_calculate_price');
+        formData.append('nonce', ttuData.nonce);
+        formData.append('booking_type', bookingType);
+        formData.append('pickup_location', pickupLocation);
+        formData.append('dropoff_location', dropoffLocation);
+        formData.append('vehicle_type', vehicleType);
+        
+        fetch(ttuData.ajax_url, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('quote-from-modal').textContent = pickupLocation;
+                document.getElementById('quote-to-modal').textContent = dropoffLocation;
+                document.getElementById('quote-vehicle-modal').textContent = vehicleType;
+                document.getElementById('quote-amount-modal').textContent = data.data.price;
+                
+                // Показываем результат расчета
+                document.getElementById('ttu-modal-quote-result').style.display = 'block';
+            } else {
+                console.error('Error calculating price:', data.data);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+    }
+    
+    // Добавляем обработчики для полей в модальном окне для расчета цены
+    const pickupInput = document.getElementById('pickup-location-modal');
+    const dropoffInput = document.getElementById('dropoff-location-modal');
+    const bookingTypeSelect = document.getElementById('booking-type-modal');
+    
+    if (pickupInput) {
+        pickupInput.addEventListener('input', calculatePriceInModal);
+    }
+    
+    if (dropoffInput) {
+        dropoffInput.addEventListener('input', calculatePriceInModal);
+    }
+    
+    if (bookingTypeSelect) {
+        bookingTypeSelect.addEventListener('change', calculatePriceInModal);
+    }
 
     // Инициализация системы локализации
     function applyTranslations() {
