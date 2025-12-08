@@ -82,6 +82,8 @@ class Taylon_Transfer_Ultimate {
             payment_amount decimal(10,2),
             payment_currency varchar(10) DEFAULT 'eur',
             payment_method varchar(20),
+            assigned_vehicle_id int(11),
+            trip_id int(11),
             created_at datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
             PRIMARY KEY  (id)
         ) $charset_collate;";
@@ -373,42 +375,118 @@ class Taylon_Transfer_Ultimate {
     }
     
     public static function booking_form_shortcode($atts) {
+        $atts = shortcode_atts([
+            'show_title' => 'true',
+            'title' => __('Book Your Transfer', 'taylon-transfer-ultimate')
+        ], $atts, 'ttu_booking_form');
+        
+        $atts['show_title'] = filter_var($atts['show_title'], FILTER_VALIDATE_BOOLEAN);
+        
+        // Make attributes available to the template
+        $shortcode_atts = $atts;
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/booking-form.php';
         return ob_get_clean();
     }
     
     public static function quote_form_shortcode($atts) {
+        $atts = shortcode_atts([
+            'show_title' => 'true',
+            'title' => __('Get a Quote', 'taylon-transfer-ultimate'),
+            'type' => 'standard'
+        ], $atts, 'ttu_quote_form');
+        
+        $atts['show_title'] = filter_var($atts['show_title'], FILTER_VALIDATE_BOOLEAN);
+        $atts['type'] = sanitize_text_field($atts['type']);
+        
+        // Make attributes available to the template
+        $shortcode_atts = $atts;
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/quote-form.php';
         return ob_get_clean();
     }
     
     public static function vehicles_grid_shortcode($atts) {
+        $atts = shortcode_atts([
+            'columns' => 3,
+            'show_filter' => 'true',
+            'limit' => -1
+        ], $atts, 'ttu_vehicles_grid');
+        
+        $atts['columns'] = absint($atts['columns']);
+        $atts['show_filter'] = filter_var($atts['show_filter'], FILTER_VALIDATE_BOOLEAN);
+        $atts['limit'] = intval($atts['limit']);
+        
+        // Make attributes available to the template
+        $shortcode_atts = $atts;
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/vehicles-grid.php';
         return ob_get_clean();
     }
     
     public static function contact_form_shortcode($atts) {
+        $atts = shortcode_atts([
+            'show_title' => 'true',
+            'title' => __('Contact Us', 'taylon-transfer-ultimate'),
+            'show_subject' => 'true'
+        ], $atts, 'ttu_contact_form');
+        
+        $atts['show_title'] = filter_var($atts['show_title'], FILTER_VALIDATE_BOOLEAN);
+        $atts['show_subject'] = filter_var($atts['show_subject'], FILTER_VALIDATE_BOOLEAN);
+        
+        // Make attributes available to the template
+        $shortcode_atts = $atts;
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/contact-form.php';
         return ob_get_clean();
     }
     
     public static function book_online_shortcode($atts) {
+        $atts = shortcode_atts([
+            'show_title' => 'true',
+            'title' => __('Book Online Now', 'taylon-transfer-ultimate'),
+            'show_payment_badge' => 'true'
+        ], $atts, 'ttu_book_online');
+        
+        $atts['show_title'] = filter_var($atts['show_title'], FILTER_VALIDATE_BOOLEAN);
+        $atts['show_payment_badge'] = filter_var($atts['show_payment_badge'], FILTER_VALIDATE_BOOLEAN);
+        
+        // Make attributes available to the template
+        $shortcode_atts = $atts;
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/book-online.php';
         return ob_get_clean();
     }
     
     public static function service_list_shortcode($atts) {
+        $atts = shortcode_atts([
+            'columns' => 2,
+            'show_icons' => 'true'
+        ], $atts, 'ttu_service_list');
+        
+        $atts['columns'] = absint($atts['columns']);
+        $atts['show_icons'] = filter_var($atts['show_icons'], FILTER_VALIDATE_BOOLEAN);
+        
+        // Make attributes available to the template
+        $shortcode_atts = $atts;
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/service-list.php';
         return ob_get_clean();
     }
     
     public static function route_map_shortcode($atts) {
+        $atts = shortcode_atts([
+            'height' => '400px',
+            'zoom' => 12,
+            'show_directions' => 'true'
+        ], $atts, 'ttu_route_map');
+        
+        $atts['height'] = sanitize_text_field($atts['height']);
+        $atts['zoom'] = absint($atts['zoom']);
+        $atts['show_directions'] = filter_var($atts['show_directions'], FILTER_VALIDATE_BOOLEAN);
+        
+        // Make attributes available to the template
+        $shortcode_atts = $atts;
         ob_start();
         include TTU_PLUGIN_DIR . 'templates/route-map.php';
         return ob_get_clean();
@@ -542,11 +620,13 @@ class Taylon_Transfer_Ultimate {
         require_once TTU_PLUGIN_DIR . 'includes/class-booking-system.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-ajax-handlers.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-stripe-integration.php';
+        require_once TTU_PLUGIN_DIR . 'includes/class-fleet-management.php';
         
         self::get_instance('vehicle_manager');
         self::get_instance('booking_system');
         self::get_instance('ajax_handlers');
         self::get_instance('stripe_integration');
+        self::get_instance('fleet_management');
     }
     
     /**

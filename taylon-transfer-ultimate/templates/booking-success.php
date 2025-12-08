@@ -22,6 +22,55 @@ get_header();
                 $booking = $wpdb->get_row($wpdb->prepare("SELECT * FROM $booking_table WHERE id = %d", $booking_id));
                 
                 if ($booking) {
+                    // Update booking status to confirmed
+                    $wpdb->update(
+                        $booking_table,
+                        ['status' => 'confirmed'],
+                        ['id' => $booking_id],
+                        ['%s'],
+                        ['%d']
+                    );
+                    
+                    // Create trip record if not already created
+                    $trip_table = $wpdb->prefix . 'ttu_trip_history';
+                    $existing_trip = $wpdb->get_var($wpdb->prepare(
+                        "SELECT id FROM $trip_table WHERE booking_id = %d", 
+                        $booking_id
+                    ));
+                    
+                    if (!$existing_trip && $booking->assigned_vehicle_id) {
+                        // Get driver for the assigned vehicle
+                        $fleet_table = $wpdb->prefix . 'ttu_fleet';
+                        $vehicle = $wpdb->get_row($wpdb->prepare(
+                            "SELECT driver_assigned_id FROM $fleet_table WHERE id = %d", 
+                            $booking->assigned_vehicle_id
+                        ));
+                        
+                        $driver_id = $vehicle ? $vehicle->driver_assigned_id : null;
+                        
+                        // Create trip record
+                        $fleet_management = Taylon_Transfer_Ultimate::get_instance('fleet_management');
+                        $trip_id = $fleet_management->create_trip_record(
+                            $booking_id,
+                            $booking->assigned_vehicle_id,
+                            $driver_id,
+                            $booking->pickup_location,
+                            $booking->dropoff_location,
+                            $booking->booking_date . ' ' . $booking->booking_time
+                        );
+                        
+                        if ($trip_id) {
+                            // Update booking with trip ID
+                            $wpdb->update(
+                                $booking_table,
+                                ['trip_id' => $trip_id],
+                                ['id' => $booking_id],
+                                ['%d'],
+                                ['%d']
+                            );
+                        }
+                    }
+                    
                     echo '<div class="ttu-booking-details">';
                     echo '<h3>' . __('Booking Details', 'taylon-transfer-ultimate') . '</h3>';
                     echo '<p><strong>' . __('Reference:', 'taylon-transfer-ultimate') . '</strong> ' . esc_html($booking->booking_reference) . '</p>';
@@ -31,6 +80,35 @@ get_header();
                     echo '<p><strong>' . __('Time:', 'taylon-transfer-ultimate') . '</strong> ' . esc_html($booking->booking_time) . '</p>';
                     echo '<p><strong>' . __('Vehicle:', 'taylon-transfer-ultimate') . '</strong> ' . esc_html($booking->vehicle_type) . '</p>';
                     echo '<p><strong>' . __('Amount:', 'taylon-transfer-ultimate') . '</strong> ' . strtoupper($booking->payment_currency) . ' ' . number_format($booking->payment_amount, 2) . '</p>';
+                    
+                    // Show assigned vehicle information if available
+                    if ($booking->assigned_vehicle_id) {
+                        $fleet_table = $wpdb->prefix . 'ttu_fleet';
+                        $assigned_vehicle = $wpdb->get_row($wpdb->prepare(
+                            "SELECT * FROM $fleet_table WHERE id = %d", 
+                            $booking->assigned_vehicle_id
+                        ));
+                        
+                        if ($assigned_vehicle) {
+                            echo '<p><strong>' . __('Assigned Vehicle:', 'taylon-transfer-ultimate') . '</strong> ' . esc_html($assigned_vehicle->vehicle_name) . ' (' . esc_html($assigned_vehicle->license_plate) . ')</p>';
+                            
+                            // Show assigned driver information if available
+                            if ($assigned_vehicle->driver_assigned_id) {
+                                $drivers_table = $wpdb->prefix . 'ttu_drivers';
+                                $driver = $wpdb->get_row($wpdb->prepare(
+                                    "SELECT d.*, u.display_name FROM $drivers_table d 
+                                     LEFT JOIN $wpdb->users u ON d.user_id = u.ID 
+                                     WHERE d.id = %d", 
+                                    $assigned_vehicle->driver_assigned_id
+                                ));
+                                
+                                if ($driver) {
+                                    echo '<p><strong>' . __('Assigned Driver:', 'taylon-transfer-ultimate') . '</strong> ' . esc_html($driver->display_name) . ' (' . esc_html($driver->driver_license_number) . ')</p>';
+                                }
+                            }
+                        }
+                    }
+                    
                     echo '</div>';
                 }
             }

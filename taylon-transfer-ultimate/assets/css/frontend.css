@@ -173,6 +173,34 @@
     display: block;
 }
 
+/* Stripe badge styling */
+.ttu-payment-badge {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.ttu-stripe-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #6c757d;
+}
+
+.ttu-stripe-text {
+    white-space: nowrap;
+}
+
+.ttu-stripe-logo {
+    display: inline-block;
+    vertical-align: middle;
+}
+
 /* Адаптивность */
 @media (max-width: 768px) {
     .ttu-container {
@@ -193,5 +221,11 @@
         margin-bottom: 8px;
         border-radius: 8px;
         border-bottom: 1px solid var(--gray);
+    }
+    
+    .ttu-stripe-badge {
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px;
     }
 }
