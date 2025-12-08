@@ -142,7 +142,6 @@
     "luggage": "Luggage",
     "hand_luggage": "Hand Luggage",
     "baby_seats": "Baby Seats",
-    "booster_seats": "Booster Seats",
     "special_requests": "Special Requests",
     "terms_accepted": "I accept the terms and conditions",
     "send_message": "Send Message",
@@ -187,7 +186,14 @@
     "fast_booking": "Fast Booking – 5 minutes to confirm",
     "price_loading": "Calculating price...",
     "booking_success": "Your booking has been saved. We will contact you shortly.",
-    "booking_error": "Something went wrong. Please try again."
+    "booking_error": "Something went wrong. Please try again.",
+    "contact_info": "Contact Information",
+    "select_transport": "Select Transport",
+    "booking_details": "Booking Details",
+    "price_calculation": "Price Calculation",
+    "child_seats": "Child Seats",
+    "next": "Next",
+    "back": "Back"
   },
   "ru": {
     "title": "Трансферы из аэропорта Берлин-Бранденбург (BER) на минивэнах",
@@ -329,7 +335,6 @@
     "luggage": "Багаж",
     "hand_luggage": "Ручная кладь",
     "baby_seats": "Детские кресла",
-    "booster_seats": "Усилительные сиденья",
     "special_requests": "Особые пожелания",
     "terms_accepted": "Я принимаю условия использования",
     "send_message": "Отправить сообщение",
@@ -367,7 +372,14 @@
     "fast_booking": "Быстрое бронирование – подтверждение за 5 минут",
     "price_loading": "Идет расчёт цены…",
     "booking_success": "Бронирование сохранено. Мы свяжемся с вами в ближайшее время.",
-    "booking_error": "Что‑то пошло не так. Пожалуйста, попробуйте ещё раз."
+    "booking_error": "Что‑то пошло не так. Пожалуйста, попробуйте ещё раз.",
+    "contact_info": "Контактная информация",
+    "select_transport": "Выберите транспорт",
+    "booking_details": "Детали бронирования",
+    "price_calculation": "Расчет цены",
+    "child_seats": "Детские кресла",
+    "next": "Далее",
+    "back": "Назад"
   },
   "fr": {
     "title": "Transfert aéroport Berlin : Minibus à prix fixe",
@@ -509,7 +521,6 @@
     "luggage": "Bagages",
     "hand_luggage": "Bagage à main",
     "baby_seats": "Sièges bébé",
-    "booster_seats": "Sièges rehausseurs",
     "special_requests": "Demandes spéciales",
     "terms_accepted": "J'accepte les termes et conditions",
     "send_message": "Envoyer le message",
@@ -547,7 +558,14 @@
     "fast_booking": "Réservation rapide – confirmation en 5 minutes",
     "price_loading": "Calcul du prix...",
     "booking_success": "Votre réservation a été enregistrée. Nous vous contacterons rapidement.",
-    "booking_error": "Une erreur s’est produite. Veuillez réessayer."
+    "booking_error": "Une erreur s’est produite. Veuillez réessayer.",
+    "contact_info": "Informations de contact",
+    "select_transport": "Sélectionner le transport",
+    "booking_details": "Détails de la réservation",
+    "price_calculation": "Calcul du prix",
+    "child_seats": "Sièges d'enfant",
+    "next": "Suivant",
+    "back": "Retour"
   },
   "es": {
     "title": "Traslado aeropuerto Berlín: Minivans con precio fijo",
@@ -689,7 +707,6 @@
     "luggage": "Equipaje",
     "hand_luggage": "Equipaje de mano",
     "baby_seats": "Asientos para bebés",
-    "booster_seats": "Asientos elevadores",
     "special_requests": "Solicitudes especiales",
     "terms_accepted": "Acepto los términos y condiciones",
     "send_message": "Enviar mensaje",
@@ -727,7 +744,14 @@
     "fast_booking": "Reserva rápida – confirmación en 5 minutos",
     "price_loading": "Calculando precio...",
     "booking_success": "Su reserva ha sido guardada. Nos pondremos en contacto pronto.",
-    "booking_error": "Algo salió mal. Por favor, inténtalo de nuevo."
+    "booking_error": "Algo salió mal. Por favor, inténtalo de nuevo.",
+    "contact_info": "Información de contacto",
+    "select_transport": "Seleccionar transporte",
+    "booking_details": "Detalles de la reserva",
+    "price_calculation": "Cálculo de precio",
+    "child_seats": "Sillas infantiles",
+    "next": "Siguiente",
+    "back": "Atrás"
   },
   "pt": {
     "title": "Transferência aeroporto Berlim: Minivans com preço fixo",
@@ -869,7 +893,6 @@
     "luggage": "Bagagem",
     "hand_luggage": "Bagagem de mão",
     "baby_seats": "Assentos para bebês",
-    "booster_seats": "Assentos elevadores",
     "special_requests": "Pedidos especiais",
     "terms_accepted": "Eu aceito os termos e condições",
     "send_message": "Enviar mensagem",
@@ -907,6 +930,13 @@
     "fast_booking": "Reserva rápida – confirmação em 5 minutos",
     "price_loading": "Calculando preço...",
     "booking_success": "Sua reserva foi salva. Entraremos em contato em breve.",
-    "booking_error": "Algo deu errado. Por favor, tente novamente."
+    "booking_error": "Algo deu errado. Por favor, tente novamente.",
+    "contact_info": "Informações de contato",
+    "select_transport": "Selecionar transporte",
+    "booking_details": "Detalhes da reserva",
+    "price_calculation": "Cálculo de preço",
+    "child_seats": "Assentos infantis",
+    "next": "Próximo",
+    "back": "Voltar"
   }
 }

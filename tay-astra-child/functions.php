@@ -141,6 +141,31 @@ add_action('wp_enqueue_scripts', function() {
         ));
         // === Конец локализации ===
     }
+    
+    // Booking modal script
+    $booking_modal_path = get_stylesheet_directory() . '/assets/js/booking-modal.js';
+    if (file_exists($booking_modal_path)) {
+        wp_enqueue_script(
+            'tay-booking-modal',
+            get_stylesheet_directory_uri() . '/assets/js/booking-modal.js',
+            ['jquery'], 
+            filemtime($booking_modal_path),
+            true
+        );
+        
+        // Localize booking modal script with same data as custom.js
+        wp_localize_script('tay-booking-modal', 'T4A_LANG_DATA', array(
+            'current_lang' => $current_lang,
+            'lang_data' => $lang_data,
+            'lang_url' => get_stylesheet_directory_uri() . '/languages.json',
+            'plugin_lang_url' => get_stylesheet_directory_uri() . '/languages.json'
+        ));
+        
+        wp_localize_script('tay-booking-modal', 'T4A_AJAX', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('t4a-ajax-nonce')
+        ));
+    }
 }, 40);
 
 // Defer JavaScript loading
@@ -205,7 +230,37 @@ function remove_script_version($src) {
 add_filter('script_loader_src', 'remove_script_version');
 add_filter('style_loader_src', 'remove_script_version');
 
-// Language handling functions
+// Add AJAX handler to get vehicles
+add_action('wp_ajax_get_vehicles', 'get_vehicles_callback');
+add_action('wp_ajax_nopriv_get_vehicles', 'get_vehicles_callback');
+
+function get_vehicles_callback() {
+    // Verify nonce
+    if (!wp_verify_nonce($_POST['_ajax_nonce'], 't4a-ajax-nonce')) {
+        wp_die('Security check failed');
+    }
+    
+    // Get vehicles from the TTU plugin
+    $vehicles = get_option('ttu_vehicles', []);
+    
+    // Filter active vehicles
+    $active_vehicles = [];
+    foreach ($vehicles as $vehicle) {
+        if (!empty($vehicle['active'])) {
+            $active_vehicles[] = array(
+                'id' => sanitize_text_field($vehicle['name']),
+                'name' => sanitize_text_field($vehicle['name']),
+                'short_price' => floatval($vehicle['short_price']),
+                'long_price' => floatval($vehicle['long_price']),
+                'passengers' => intval($vehicle['passengers']),
+                'luggage' => intval($vehicle['luggage']),
+                'description' => sanitize_text_field($vehicle['description'])
+            );
+        }
+    }
+    
+    wp_send_json_success($active_vehicles);
+}
 function get_current_lang() {
     // Priority: GET parameter > Cookie > Browser > Default
     $supported_langs = ['en', 'fr', 'ru', 'es', 'pt'];

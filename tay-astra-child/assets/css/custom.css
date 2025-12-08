@@ -392,6 +392,20 @@
     color: #fff;
 }
 
+/* Book button styling */
+.nav-menu > li.book-now-li > a.book-btn {
+    background-color: #27ae60;
+    color: white;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.nav-menu > li.book-now-li > a.book-btn:hover {
+    background-color: #219653;
+    color: white;
+}
+
 /* Submenu Styles */
 .sub-menu {
     position: absolute;

@@ -72,7 +72,7 @@ class TTU_Booking_System {
         $luggage = intval($_POST['luggage'] ?? 0);
         $hand_luggage = intval($_POST['hand_luggage'] ?? 0);
         $baby_seats = intval($_POST['baby_seats'] ?? 0);
-        $booster_seats = intval($_POST['booster_seats'] ?? 0);
+        // Removed booster seats functionality as requested
         $first_name = sanitize_text_field($_POST['first_name'] ?? '');
         $last_name = sanitize_text_field($_POST['last_name'] ?? '');
         $email = sanitize_email($_POST['email'] ?? '');
@@ -125,7 +125,6 @@ class TTU_Booking_System {
             'luggage' => $luggage,
             'hand_luggage' => $hand_luggage,
             'baby_seats' => $baby_seats,
-            'booster_seats' => $booster_seats,
             'first_name' => $first_name,
             'last_name' => $last_name,
             'email' => $email,
@@ -137,8 +136,8 @@ class TTU_Booking_System {
             'payment_currency' => 'eur',
             'payment_method' => 'stripe'
         ], [
-            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', 
-            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s'
+            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', 
+            '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s'
         ]);
         
         if ($result !== false) {
