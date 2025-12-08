@@ -4,10 +4,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const quoteResultDiv = document.getElementById('quote-result');
         const additionalDetailsDiv = document.getElementById('ttu-additional-details');
         const mainSubmitButton = form.querySelector('button[type="submit"]');
-        
+
         form.addEventListener('submit', function (e) {
             e.preventDefault();
-            
+
             // Если детали еще не видны, значит это первый шаг - расчет цены
             if (additionalDetailsDiv.style.display === 'none') {
                 calculatePrice(form, mainSubmitButton);
@@ -16,18 +16,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 submitBooking(form);
             }
         });
-        
+
         // Функция для расчета цены
         function calculatePrice(form, button) {
             const formData = new FormData(form);
             const bookingType = document.getElementById('booking-type').value;
             const submitBtn = button;
             const originalText = submitBtn.textContent;
-            
+
             // Проверка заполненности полей
             const requiredFields = form.querySelectorAll('[required]');
             let isValid = true;
-            
+
             requiredFields.forEach(field => {
                 if (!field.value) {
                     isValid = false;
@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     field.classList.remove('ttu-error');
                 }
             });
-            
+
             if (!isValid) {
                 submitBtn.textContent = 'Please fill all required fields';
                 setTimeout(() => {
@@ -45,11 +45,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 }, 3000);
                 return;
             }
-            
+
             // Показываем индикатор загрузки
             submitBtn.textContent = 'Calculating...';
             submitBtn.disabled = true;
-            
+
             // Отправляем AJAX-запрос
             fetch(ttuData.ajax_url, {
                 method: 'POST',
@@ -80,30 +80,30 @@ document.addEventListener('DOMContentLoaded', function() {
                         const toEl = document.getElementById('quote-to');
                         const vehicleEl = document.getElementById('quote-vehicle');
                         const amountEl = document.getElementById('quote-amount');
-                        
+
                         // Заполняем данные
                         fromEl.textContent = formData.get('pickup_location');
                         toEl.textContent = formData.get('dropoff_location');
                         vehicleEl.textContent = formData.get('vehicle_type');
                         amountEl.textContent = data.data.price;
-                        
+
                         // Показываем результат
                         resultDiv.style.display = 'block';
                         resultDiv.style.opacity = '0';
                         resultDiv.style.transform = 'translateY(10px)';
-                        
+
                         setTimeout(() => {
                             resultDiv.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
                             resultDiv.style.opacity = '1';
                             resultDiv.style.transform = 'translateY(0)';
                         }, 10);
-                        
+
                         // Показываем дополнительные детали
                         additionalDetailsDiv.style.display = 'block';
-                        
+
                         // Меняем текст на кнопке
                         button.textContent = '<?php _e("Book & Proceed to Payment", "taylon-transfer-ultimate"); ?>';
-                        
+
                         // Скрываем кнопку "Calculate Price" если она отдельная
                         const calculateBtn = document.getElementById('calculate-price-btn'); // Предполагается что у кнопки есть ID
                         if(calculateBtn) calculateBtn.style.display = 'none';
@@ -124,26 +124,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 submitBtn.disabled = false;
             });
         }
-        
+
         // Функция для отправки бронирования
         function submitBooking(form) {
             const formData = new FormData(form);
             const submitBtn = form.querySelector('button[type="submit"]');
             const originalText = submitBtn.textContent;
-            
+
             submitBtn.textContent = '<?php _e("Processing...", "taylon-transfer-ultimate"); ?>';
             submitBtn.disabled = true;
-            
+
             const postData = {
                 action: 'ttu_submit_booking',
                 nonce: ttuData.nonce,
             };
-            
+
             // Собираем все данные из формы
             for (let [key, value] of formData.entries()) {
                 postData[key] = value;
             }
-            
+
+            // Validate that the total number of passengers does not exceed the vehicle capacity
+            const vehicleType = document.getElementById('vehicle-type').value;
+            const passengers = parseInt(formData.get('passengers') || 1);
+            const babySeats = parseInt(formData.get('baby_seats') || 0);
+            const boosterSeats = parseInt(formData.get('booster_seats') || 0);
+
+            // Note: We'll validate the capacity on the server side since we can't access the vehicles data here
+            // The server-side validation will be done in the PHP code
+
             fetch(ttuData.ajax_url, {
                 method: 'POST',
                 body: new URLSearchParams(postData)
@@ -165,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 submitBtn.disabled = false;
             });
         }
-        
+
         // Добавляем поддержку нажатия Enter
         form.querySelectorAll('input, select').forEach(input => {
             input.addEventListener('keydown', function(e) {
@@ -183,6 +192,12 @@ document.addEventListener('DOMContentLoaded', function() {
         setupQuoteForm(quoteForm);
     }
 
+    // Инициализация формы быстрого бронирования
+    const quickBookingForm = document.getElementById('ttu-book-online');
+    if (quickBookingForm) {
+        setupQuoteForm(quickBookingForm);
+    }
+
     // Инициализация системы локализации
     function applyTranslations() {
         const lang = localStorage.getItem('taylon_language') || 'en';
@@ -190,12 +205,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!translations[lang]) {
             return;
         }
-        
+
         document.querySelectorAll('[data-i18n]').forEach(element => {
             const key = element.getAttribute('data-i18n');
             if (translations[lang] && translations[lang][key]) {
-                if (element.tagName.toLowerCase() === 'input' || 
-                    element.tagName.toLowerCase() === 'textarea' || 
+                if (element.tagName.toLowerCase() === 'input' ||
+                    element.tagName.toLowerCase() === 'textarea' ||
                     element.tagName.toLowerCase() === 'select') {
                     element.setAttribute('placeholder', translations[lang][key]);
                 } else {
@@ -204,10 +219,10 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     document.addEventListener('taylon-language-changed', applyTranslations);
     applyTranslations();
-    
+
     // Улучшенные стили ошибок и интерфейса
     const style = document.createElement('style');
     style.textContent = `
@@ -217,7 +232,7 @@ document.addEventListener('DOMContentLoaded', function() {
             margin: 0 auto;
             padding: 0 20px;
         }
-        
+
         .ttu-booking-widget {
             background: #fff;
             border-radius: 12px;
@@ -225,28 +240,28 @@ document.addEventListener('DOMContentLoaded', function() {
             padding: 30px;
             transition: all 0.3s ease;
         }
-        
+
         .ttu-booking-widget:hover {
             box-shadow: 0 15px 35px rgba(0,0,0,0.12);
         }
-        
+
         .ttu-widget-header {
             text-align: center;
             margin-bottom: 25px;
         }
-        
+
         .ttu-widget-header h2 {
             font-size: 28px;
             color: #2c3e50;
             margin-bottom: 10px;
             font-weight: 700;
         }
-        
+
         .ttu-widget-subtitle {
             color: #7f8c8d;
             font-size: 16px;
         }
-        
+
         .ttu-quote-result {
             border-radius: 10px;
             background: #f8f9fa;
@@ -254,40 +269,40 @@ document.addEventListener('DOMContentLoaded', function() {
             padding: 25px;
             border: 1px solid #e9ecef;
         }
-        
+
         .ttu-quote-item {
             display: flex;
             justify-content: space-between;
             padding: 10px 0;
             border-bottom: 1px dashed #e9ecef;
         }
-        
+
         .ttu-quote-item:last-child {
             border-bottom: none;
         }
-        
+
         .ttu-quote-label {
             font-weight: 600;
             color: #2c3e50;
         }
-        
+
         .ttu-quote-value {
             font-weight: 500;
             color: #3498db;
         }
-        
+
         .ttu-price-container {
             margin-top: 15px;
             padding-top: 15px;
             border-top: 2px solid #e9ecef;
         }
-        
+
         .ttu-quote-price {
             font-size: 24px;
             font-weight: 700;
             color: #27ae60;
         }
-        
+
         .ttu-btn {
             width: 100%;
             padding: 14px;
@@ -300,29 +315,29 @@ document.addEventListener('DOMContentLoaded', function() {
             position: relative;
             overflow: hidden;
         }
-        
+
         .ttu-btn-primary {
             background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
             color: white;
             box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
         }
-        
+
         .ttu-btn-primary:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
         }
-        
+
         .ttu-btn-secondary {
             background: #f8f9fa;
             color: #3498db;
             border: 2px solid #3498db;
             margin-top: 15px;
         }
-        
+
         .ttu-btn-secondary:hover {
             background: #e9ecef;
         }
-        
+
         .ttu-select {
             width: 100%;
             padding: 12px 15px;
@@ -332,17 +347,17 @@ document.addEventListener('DOMContentLoaded', function() {
             font-size: 16px;
             transition: all 0.3s ease;
         }
-        
+
         .ttu-select:focus {
             border-color: #3498db;
             outline: none;
             box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
         }
-        
+
         .ttu-form-group {
             margin-bottom: 20px;
         }
-        
+
         .ttu-form-group label {
             display: block;
             margin-bottom: 8px;
@@ -350,18 +365,18 @@ document.addEventListener('DOMContentLoaded', function() {
             color: #2c3e50;
             font-size: 15px;
         }
-        
+
         .ttu-form-row {
             display: flex;
             gap: 20px;
         }
-        
+
         .ttu-error {
             border-color: #dc3545 !important;
             animation: shake 0.5s;
             box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
         }
-        
+
         @keyframes shake {
             0% { transform: translateX(0); }
             25% { transform: translateX(-5px); }
@@ -369,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function() {
             75% { transform: translateX(-5px); }
             100% { transform: translateX(0); }
         }
-        
+
         @media (max-width: 768px) {
             .ttu-form-row {
                 flex-direction: column;
@@ -381,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     `;
     document.head.appendChild(style);
-    
+
     // Улучшенная валидация формы
     quoteForm?.querySelectorAll('input, select').forEach(field => {
         field.addEventListener('input', function() {
@@ -390,7 +405,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     });
-    
+
     // Добавляем поддержку динамического обновления цены при выборе транспорта
     const vehicleSelect = document.getElementById('vehicle-type');
     if (vehicleSelect) {
@@ -398,13 +413,13 @@ document.addEventListener('DOMContentLoaded', function() {
             const bookingType = document.getElementById('booking-type').value;
             const pickup = document.getElementById('pickup-location').value;
             const dropoff = document.getElementById('dropoff-location').value;
-            
+
             if (pickup && dropoff && this.value) {
                 // Показываем индикатор загрузки
                 const submitBtn = quoteForm.querySelector('.ttu-btn');
                 submitBtn.textContent = 'Calculating...';
                 submitBtn.disabled = true;
-                
+
                 // Отправляем AJAX-запрос
                 fetch(ttuData.ajax_url, {
                     method: 'POST',
@@ -432,15 +447,15 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (data.success) {
                             const resultDiv = document.getElementById('quote-result');
                             const amountEl = document.getElementById('quote-amount');
-                            
+
                             // Заполняем цену
                             amountEl.textContent = data.data.price;
-                            
+
                             // Показываем результат
                             resultDiv.style.display = 'block';
                             resultDiv.style.opacity = '0';
                             resultDiv.style.transform = 'translateY(10px)';
-                            
+
                             setTimeout(() => {
                                 resultDiv.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
                                 resultDiv.style.opacity = '1';
@@ -460,53 +475,53 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     // Добавляем поддержку сохранения состояния формы
     const bookingTypeSelect = document.getElementById('booking-type');
     if (bookingTypeSelect) {
         bookingTypeSelect.addEventListener('change', function() {
             localStorage.setItem('ttu_booking_type', this.value);
         });
-        
+
         // Восстанавливаем последний выбранный тип
         const savedType = localStorage.getItem('ttu_booking_type');
         if (savedType) {
             bookingTypeSelect.value = savedType;
         }
     }
-    
+
     // Инициализация состояния формы
     if (bookingTypeSelect) {
         bookingTypeSelect.dispatchEvent(new Event('change'));
     }
-    
+
     // Улучшенная обработка фокуса на полях
     quoteForm?.querySelectorAll('input, select').forEach(field => {
         field.addEventListener('focus', function() {
             this.style.borderColor = '#3498db';
             this.style.boxShadow = '0 0 0 3px rgba(52, 152, 219, 0.2)';
         });
-        
+
         field.addEventListener('blur', function() {
             this.style.borderColor = '#ddd';
             this.style.boxShadow = 'none';
         });
     });
-    
+
     // Обработка контактной формы
     const contactForm = document.getElementById('ttu-contact-form');
     if (contactForm) {
         contactForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const formData = new FormData(this);
             const submitBtn = this.querySelector('.ttu-btn');
             const originalText = submitBtn.textContent;
-            
+
             // Показываем индикатор загрузки
             submitBtn.textContent = 'Sending...';
             submitBtn.disabled = true;
-            
+
             // Подготовка данных для отправки
             const postData = {
                 action: 'ttu_submit_contact',
@@ -517,7 +532,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 subject: formData.get('subject'),
                 message: formData.get('message')
             };
-            
+
             // Отправляем AJAX-запрос
             fetch(ttuData.ajax_url, {
                 method: 'POST',
@@ -538,10 +553,10 @@ document.addEventListener('DOMContentLoaded', function() {
                         successMsg.className = 'ttu-notice ttu-notice--success';
                         successMsg.textContent = data.data.message;
                         contactForm.parentElement.insertBefore(successMsg, contactForm);
-                        
+
                         // Сбрасываем форму
                         contactForm.reset();
-                        
+
                         // Скрываем сообщение через 5 секунд
                         setTimeout(() => {
                             successMsg.remove();
@@ -561,7 +576,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 errorMsg.className = 'ttu-notice ttu-notice--error';
                 errorMsg.textContent = error.message || 'Error submitting contact form. Please try again.';
                 contactForm.parentElement.insertBefore(errorMsg, contactForm);
-                
+
                 // Скрываем сообщение через 5 секунд
                 setTimeout(() => {
                     errorMsg.remove();
@@ -583,18 +598,18 @@ document.addEventListener('DOMContentLoaded', function() {
             const pickupLocation = document.getElementById('pickup-location').value;
             const dropoffLocation = document.getElementById('dropoff-location').value;
             const vehicleType = document.getElementById('vehicle-type').value;
-            
+
             // Проверяем, что все поля заполнены
             if (!bookingType || !pickupLocation || !dropoffLocation || !vehicleType) {
                 alert('Please fill in all required fields and calculate the price first.');
                 return;
             }
-            
+
             // Блокируем кнопку и показываем индикатор загрузки
             const originalText = bookNowBtn.textContent;
             bookNowBtn.textContent = 'Processing...';
             bookNowBtn.disabled = true;
-            
+
             // Отправляем AJAX-запрос для создания бронирования и сессии Stripe
             const formData = new URLSearchParams();
             formData.append('action', 'ttu_submit_booking');
@@ -611,7 +626,7 @@ document.addEventListener('DOMContentLoaded', function() {
             formData.append('last_name', 'Booking');
             formData.append('email', 'customer@example.com');
             formData.append('phone', '+1234567890');
-            
+
             fetch(ttuData.ajax_url, {
                 method: 'POST',
                 body: formData

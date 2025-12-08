@@ -6,7 +6,7 @@ class TTU_Booking_System {
     public function __construct() {
         $this->register_ajax_handlers();
     }
-    
+
     /**
      * Регистрация AJAX-обработчиков
      */
@@ -18,49 +18,49 @@ class TTU_Booking_System {
         add_action('wp_ajax_ttu_submit_contact', [$this, 'submit_contact']);
         add_action('wp_ajax_nopriv_ttu_submit_contact', [$this, 'submit_contact']);
     }
-    
+
     /**
      * Расчет цены для транспорта
      */
     public function calculate_price() {
         check_ajax_referer('ttu_ajax_nonce', 'nonce');
-        
+
         $booking_type = sanitize_text_field($_POST['booking_type'] ?? 'airport');
         $pickup_location = sanitize_text_field($_POST['pickup_location'] ?? '');
         $dropoff_location = sanitize_text_field($_POST['dropoff_location'] ?? '');
         $vehicle_type = sanitize_text_field($_POST['vehicle_type'] ?? '');
-        
+
         if (empty($pickup_location) || empty($dropoff_location) || empty($vehicle_type)) {
             wp_send_json_error(__('Please fill in all required fields.', 'taylon-transfer-ultimate'));
         }
-        
+
         $vehicles = get_option('ttu_vehicles', []);
         $selected_vehicle = null;
-        
+
         foreach ($vehicles as $vehicle) {
             if ($vehicle['name'] === $vehicle_type) {
                 $selected_vehicle = $vehicle;
                 break;
             }
         }
-        
+
         if (!$selected_vehicle) {
             wp_send_json_error(__('Invalid vehicle type selected.', 'taylon-transfer-ultimate'));
         }
-        
+
         $price = $booking_type === 'airport' ? $selected_vehicle['short_price'] : $selected_vehicle['long_price'];
-        
+
         wp_send_json_success([
             'price' => '$' . number_format($price, 2)
         ]);
     }
-    
+
     /**
      * Обработка отправки бронирования
      */
     public function submit_booking() {
         check_ajax_referer('ttu_ajax_nonce', 'nonce');
-        
+
         $booking_type = sanitize_text_field($_POST['booking_type'] ?? 'airport');
         $pickup_location = sanitize_text_field($_POST['pickup_location'] ?? '');
         $dropoff_location = sanitize_text_field($_POST['dropoff_location'] ?? '');
@@ -78,21 +78,61 @@ class TTU_Booking_System {
         $email = sanitize_email($_POST['email'] ?? '');
         $phone = sanitize_text_field($_POST['phone'] ?? '');
         $special_requests = sanitize_textarea_field($_POST['special_requests'] ?? '');
-        
+
         // Валидация
-        if (empty($pickup_location) || empty($dropoff_location) || empty($booking_date) || 
-            empty($booking_time) || empty($vehicle_type) || empty($first_name) || 
+        if (empty($pickup_location) || empty($dropoff_location) || empty($booking_date) ||
+            empty($booking_time) || empty($vehicle_type) || empty($first_name) ||
             empty($last_name) || empty($email) || empty($phone)) {
             wp_send_json_error(__('All required fields must be filled', 'taylon-transfer-ultimate'));
         }
-        
+
         if (!is_email($email)) {
             wp_send_json_error(__('Invalid email address', 'taylon-transfer-ultimate'));
         }
-        
+
+        // Проверяем вместимость транспорта
+        $total_passengers = $passengers + $baby_seats + $booster_seats;
+        if ($total_passengers > $selected_vehicle['passengers']) {
+            wp_send_json_error(sprintf(
+                __('The selected vehicle can accommodate only %d passengers in total. Please adjust the number of passengers and child seats.', 'taylon-transfer-ultimate'),
+                $selected_vehicle['passengers']
+            ));
+        }
+
+        // Проверяем вместимость багажа
+        if ($luggage > $selected_vehicle['luggage']) {
+            wp_send_json_error(sprintf(
+                __('The selected vehicle can carry only %d luggage pieces. Please adjust the number of luggage.', 'taylon-transfer-ultimate'),
+                $selected_vehicle['luggage']
+            ));
+        }
+
+        // Проверяем вместимость ручной клади
+        if ($hand_luggage > $selected_vehicle['hand_luggage']) {
+            wp_send_json_error(sprintf(
+                __('The selected vehicle can carry only %d hand luggage pieces. Please adjust the number of hand luggage.', 'taylon-transfer-ultimate'),
+                $selected_vehicle['hand_luggage']
+            ));
+        }
+
+        // Проверяем количество детских сидений
+        if ($baby_seats > $selected_vehicle['baby_seats']) {
+            wp_send_json_error(sprintf(
+                __('The selected vehicle can provide only %d baby seats. Please adjust the number of baby seats.', 'taylon-transfer-ultimate'),
+                $selected_vehicle['baby_seats']
+            ));
+        }
+
+        if ($booster_seats > $selected_vehicle['booster_seats']) {
+            wp_send_json_error(sprintf(
+                __('The selected vehicle can provide only %d booster seats. Please adjust the number of booster seats.', 'taylon-transfer-ultimate'),
+                $selected_vehicle['booster_seats']
+            ));
+        }
+
         // Генерируем уникальный номер бронирования
         $booking_reference = 'BKG-' . strtoupper(substr(md5(uniqid()), 0, 6));
-        
+
         // Получаем цену для бронирования
         $vehicles = get_option('ttu_vehicles', []);
         $selected_vehicle = null;
@@ -102,17 +142,17 @@ class TTU_Booking_System {
                 break;
             }
         }
-        
+
         if (!$selected_vehicle) {
             wp_send_json_error(__('Invalid vehicle type selected.', 'taylon-transfer-ultimate'));
         }
-        
+
         $price = $booking_type === 'airport' ? $selected_vehicle['short_price'] : $selected_vehicle['long_price'];
-        
+
         // Сохраняем в базу данных со статусом ожидания оплаты
         global $wpdb;
         $table_name = $wpdb->prefix . 'ttu_bookings';
-        
+
         $result = $wpdb->insert($table_name, [
             'booking_type' => $booking_type,
             'pickup_location' => $pickup_location,
@@ -137,23 +177,23 @@ class TTU_Booking_System {
             'payment_currency' => 'eur',
             'payment_method' => 'stripe'
         ], [
-            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', 
+            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d',
             '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s'
         ]);
-        
+
         if ($result !== false) {
             $booking_id = $wpdb->insert_id;
-            
+
             // Проверяем, включена ли оплата через Stripe
             $stripe_enabled = get_option('ttu_stripe_enabled', false);
             $stripe_publishable_key = get_option('ttu_stripe_publishable_key', '');
             $stripe_secret_key = get_option('ttu_stripe_secret_key', '');
-            
+
             if ($stripe_enabled && !empty($stripe_publishable_key) && !empty($stripe_secret_key)) {
                 // Инициализируем Stripe и создаем сессию оплаты
                 if (class_exists('Stripe\\Stripe')) {
                     \Stripe\Stripe::setApiKey($stripe_secret_key);
-                    
+
                     try {
                         $session = \Stripe\Checkout\Session::create([
                             'payment_method_types' => ['card'],
@@ -187,7 +227,7 @@ class TTU_Booking_System {
                                 'booking_reference' => $booking_reference,
                             ],
                         ]);
-                        
+
                         wp_send_json_success([
                             'checkout_url' => $session->url,
                             'booking_id' => $booking_id,
@@ -204,12 +244,12 @@ class TTU_Booking_System {
                     $client_body = sprintf(
                         __("Dear %s %s,\n\nYour booking with reference %s has been confirmed.\n\nPickup from: %s\nDropoff at: %s\nDate: %s\nTime: %s\nVehicle: %s\n\nWe will contact you shortly to confirm details.\n\nBest regards,\nTaylon Transfer Team",
                         'taylon-transfer-ultimate'),
-                        $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location, 
+                        $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location,
                         $booking_date, $booking_time, $vehicle_type
                     );
-                    
+
                     wp_mail($email, $client_subject, $client_body);
-                    
+
                     wp_send_json_success([
                         'message' => __('Your booking has been submitted successfully. We will contact you shortly.', 'taylon-transfer-ultimate'),
                         'reference' => $booking_reference
@@ -221,12 +261,12 @@ class TTU_Booking_System {
                 $client_body = sprintf(
                     __("Dear %s %s,\n\nYour booking with reference %s has been confirmed.\n\nPickup from: %s\nDropoff at: %s\nDate: %s\nTime: %s\nVehicle: %s\n\nWe will contact you shortly to confirm details.\n\nBest regards,\nTaylon Transfer Team",
                     'taylon-transfer-ultimate'),
-                    $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location, 
+                    $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location,
                     $booking_date, $booking_time, $vehicle_type
                 );
-                
+
                 wp_mail($email, $client_subject, $client_body);
-                
+
                 wp_send_json_success([
                     'message' => __('Your booking has been submitted successfully. We will contact you shortly.', 'taylon-transfer-ultimate'),
                     'reference' => $booking_reference
@@ -236,27 +276,27 @@ class TTU_Booking_System {
             wp_send_json_error(__('Failed to process your booking. Please try again.', 'taylon-transfer-ultimate'));
         }
     }
-    
+
     /**
      * Обработка отправки контактной формы
      */
     public function submit_contact() {
         check_ajax_referer('ttu_ajax_nonce', 'nonce');
-        
+
         $name = sanitize_text_field($_POST['name'] ?? '');
         $email = sanitize_email($_POST['email'] ?? '');
         $phone = sanitize_text_field($_POST['phone'] ?? '');
         $message = sanitize_textarea_field($_POST['message'] ?? '');
         $subject = sanitize_text_field($_POST['subject'] ?? '');
-        
+
         // Валидация
         if (empty($name) || empty($email) || !is_email($email)) {
             wp_send_json_error(__('Please fill in all required fields correctly.', 'taylon-transfer-ultimate'));
         }
-        
+
         global $wpdb;
         $table_name = $wpdb->prefix . 'ttu_contact_submissions';
-        
+
         $result = $wpdb->insert($table_name, [
             'name' => $name,
             'email' => $email,
@@ -266,7 +306,7 @@ class TTU_Booking_System {
         ], [
             '%s', '%s', '%s', '%s', '%s'
         ]);
-        
+
         if ($result !== false) {
             // Отправка email администратору
             $admin_email = get_option('admin_email');
@@ -276,9 +316,9 @@ class TTU_Booking_System {
                 'taylon-transfer-ultimate'),
                 $name, $email, $phone, $subject, $message
             );
-            
+
             wp_mail($admin_email, $admin_subject, $admin_body);
-            
+
             wp_send_json_success([
                 'message' => __('Your message has been sent successfully. We will contact you shortly.', 'taylon-transfer-ultimate')
             ]);
