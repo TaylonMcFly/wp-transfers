@@ -1,31 +1,28 @@
 ```
-# Backup files
-*.backup
+# Dependencies
+node_modules/
 
-# Environment files
-.env
-.env.local
-.env.*
+# Editor/IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
 
 # Logs
 *.log
 
-# Dependencies
-node_modules/
-vendor/
+# Environment
+.env
+.env.local
+*.env.*
 
 # Build artifacts
 dist/
 build/
 *.min.js
 *.min.css
-
-# Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*.tmp
+*.bundle.js
 
 # OS files
 .DS_Store
@@ -44,11 +41,9 @@ coverage/
 htmlcov/
 .coverage
 
-# Cache
-.mypy_cache/
+# Testing
 .pytest_cache/
-.nyc_output/
-coverage/
+.mypy_cache/
 
 # Compression
 *.zip
