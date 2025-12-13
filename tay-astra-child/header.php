@@ -145,6 +145,10 @@ function is_active_menu($slug) {
                 <li>
                     <a href="/privacy-policy/" class="<?php echo is_active_menu('privacy-policy') ? 'active' : ''; ?>" data-i18n="nav_privacy"></a>
                 </li>
+                <!-- Book button that triggers the modal -->
+                <li class="book-now-li">
+                    <a href="#" class="book-btn" data-i18n="book_now">Book Now</a>
+                </li>
             </ul>
             <!-- Mobile Menu Toggle -->
             <button class="mobile-toggle" id="mobileMenuToggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Toggle menu">

@@ -90,6 +90,14 @@
                         </span>
                     </p>
                 </div>
+                
+                <!-- Trigger for new booking modal -->
+                <div class="ttu-booking-modal-trigger" style="margin-top: 20px; text-align: center;">
+                    <p><?php _e('Or use our enhanced booking system:', 'taylon-transfer-ultimate'); ?></p>
+                    <button type="button" class="ttu-btn ttu-btn-secondary book-btn" data-i18n="book_now">
+                        <?php _e('Open New Booking Modal', 'taylon-transfer-ultimate'); ?>
+                    </button>
+                </div>
             </div>
 
             <div id="quote-result" class="ttu-quote-result" style="display: none;">

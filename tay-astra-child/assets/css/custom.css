@@ -392,6 +392,20 @@
     color: #fff;
 }
 
+/* Book button styling */
+.nav-menu > li.book-now-li > a.book-btn {
+    background-color: #27ae60;
+    color: white;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.nav-menu > li.book-now-li > a.book-btn:hover {
+    background-color: #219653;
+    color: white;
+}
+
 /* Submenu Styles */
 .sub-menu {
     position: absolute;
@@ -1043,6 +1057,50 @@ img {
 
     #custom-footer {
         text-align: center;
+    }
+    
+    /* BOOKING MODAL MOBILE OPTIMIZATIONS */
+    .booking-modal {
+        width: 95%;
+        max-height: 90vh;
+        margin: 20px auto;
+        overflow-y: auto;
+    }
+    
+    .booking-modal-header {
+        padding: 15px 20px;
+    }
+    
+    .booking-modal-header h2 {
+        font-size: 1.2rem;
+    }
+    
+    .booking-modal-content {
+        padding: 20px 15px;
+    }
+    
+    .form-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .vehicle-selection {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .vehicle-option {
+        padding: 12px;
+    }
+    
+    .form-navigation {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .form-navigation .btn {
+        width: 100%;
+        margin: 0;
     }
 }
 

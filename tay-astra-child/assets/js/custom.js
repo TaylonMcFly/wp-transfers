@@ -530,9 +530,19 @@ function initMobileMenu() {
 
     // Close menu when clicking any nav link (mobile)
     navMenu.querySelectorAll('a').forEach(a => {
-        a.addEventListener('click', function() {
-            // If link is an anchor to the same page or external, close menu anyway
-            closeMenu();
+        a.addEventListener('click', function(e) {
+            // If it's the book now button, close menu first then open booking modal
+            if (this.classList.contains('book-btn') || this.getAttribute('data-i18n') === 'book_now') {
+                e.preventDefault();
+                closeMenu();
+                // Delay opening the booking modal to allow menu to close with animation
+                setTimeout(function() {
+                    openBookingModal();
+                }, 300);
+            } else {
+                // If link is an anchor to the same page or external, close menu anyway
+                closeMenu();
+            }
         });
     });
 
