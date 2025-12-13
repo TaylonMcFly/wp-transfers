@@ -113,6 +113,9 @@ add_action('wp_enqueue_scripts', function() {
             true
         );
         
+        // Make the script load with defer attribute
+        wp_script_add_data('tay-custom-js', 'strategy', 'defer');
+        
         // === Локализация для языкового переключателя ===
         $lang_file_path = get_stylesheet_directory() . '/languages.json';
         
@@ -153,6 +156,9 @@ add_action('wp_enqueue_scripts', function() {
             true
         );
         
+        // Make the script load with defer attribute
+        wp_script_add_data('tay-booking-modal', 'strategy', 'defer');
+        
         // Localize booking modal script with same data as custom.js
         wp_localize_script('tay-booking-modal', 'T4A_LANG_DATA', array(
             'current_lang' => $current_lang,
@@ -166,7 +172,26 @@ add_action('wp_enqueue_scripts', function() {
             'nonce' => wp_create_nonce('t4a-ajax-nonce')
         ));
     }
-}, 40);
+});
+
+// Add defer attribute to scripts that don't have dependencies
+function add_defer_to_scripts($tag, $handle) {
+    // List of scripts to defer
+    $scripts_to_defer = array(
+        'tay-custom-js',
+        'tay-booking-modal',
+        'font-awesome'
+    );
+    
+    foreach($scripts_to_defer as $script) {
+        if ($handle === $script) {
+            return str_replace(' src', ' defer src', $tag);
+        }
+    }
+    
+    return $tag;
+}
+add_filter('script_loader_tag', 'add_defer_to_scripts', 10, 2);
 
 // Defer JavaScript loading
 add_filter('script_loader_tag', function($tag, $handle) {
@@ -177,19 +202,34 @@ add_filter('script_loader_tag', function($tag, $handle) {
     return $tag;
 }, 10, 2);
 
-// Add long-term caching headers
-function add_cache_headers($headers, $wp_stats) {
-    if (isset($headers['Content-Type'])) {
-        if (strpos($headers['Content-Type'], 'text/css') !== false || 
-            strpos($headers['Content-Type'], 'application/javascript') !== false) {
-            $headers['Cache-Control'] = 'public, max-age=31536000, immutable'; // 1 year
-        } elseif (strpos($headers['Content-Type'], 'image/') !== false) {
-            $headers['Cache-Control'] = 'public, max-age=31536000, immutable'; // 1 year
-        }
-    }
-    return $headers;
+// Add long-term caching headers via .htaccess modification
+function add_cache_headers_htaccess($rules) {
+    $cache_rules = "
+# BEGIN Cache Headers
+<IfModule mod_expires.c>
+    ExpiresActive on
+    ExpiresByType text/css \"access plus 1 year\"
+    ExpiresByType application/javascript \"access plus 1 year\"
+    ExpiresByType application/x-javascript \"access plus 1 year\"
+    ExpiresByType image/jpg \"access plus 1 year\"
+    ExpiresByType image/jpeg \"access plus 1 year\"
+    ExpiresByType image/gif \"access plus 1 year\"
+    ExpiresByType image/png \"access plus 1 year\"
+    ExpiresByType image/webp \"access plus 1 year\"
+    ExpiresByType image/svg+xml \"access plus 1 year\"
+    ExpiresByType image/x-icon \"access plus 1 year\"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <filesMatch \"\\.(css|js|jpg|jpeg|png|gif|webp|svg|ico)$\">
+        Header set Cache-Control \"public, max-age=31536000, immutable\"
+    </filesMatch>
+</IfModule>
+# END Cache Headers
+";
+    return $cache_rules . $rules;
 }
-add_filter('wp_resource_hints', 'add_cache_headers', 10, 2);
+add_filter('mod_rewrite_rules', 'add_cache_headers_htaccess');
 
 // Optimize Google Maps loading
 function optimize_google_maps_loading() {
@@ -345,3 +385,59 @@ function tay_astra_child_ensure_jquery_in_elementor_editor() {
     wp_enqueue_script('jquery');
     wp_enqueue_script('jquery-ui-core');
 }
+
+// Optimize font loading
+function optimize_font_loading() {
+    // Preconnect to Google Fonts
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>';
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
+    
+    // Load critical fonts with display=swap for faster rendering
+    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" media="print" onload="this.media=\'all\'">';
+    echo '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"></noscript>';
+}
+add_action('wp_head', 'optimize_font_loading', 1);
+
+// Remove query strings from static resources
+function remove_script_version($src) {
+    if (strpos($src, 'ver=') !== false) {
+        $src = remove_query_arg('ver', $src);
+    }
+    return $src;
+}
+add_filter('script_loader_src', 'remove_script_version');
+add_filter('style_loader_src', 'remove_script_version');
+
+// Optimize DOM size by removing unnecessary elements
+function optimize_head_cleanup() {
+    // Remove generator meta tag
+    remove_action('wp_head', 'wp_generator');
+    
+    // Remove shortlink
+    remove_action('wp_head', 'wp_shortlink_wp_head');
+    
+    // Remove REST API link
+    remove_action('wp_head', 'rest_output_link_wp_head', 10);
+    
+    // Remove WLW manifest
+    remove_action('wp_head', 'wlwmanifest_link');
+    
+    // Remove RSD link
+    remove_action('wp_head', 'rsd_link');
+    
+    // Remove emoji stuff
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('wp_print_styles', 'print_emoji_styles');
+}
+add_action('init', 'optimize_head_cleanup', 100);
+
+// Optimize CSS delivery by inlining critical CSS
+function inline_critical_css() {
+    if (is_front_page() || is_home()) {
+        $critical_css = get_stylesheet_directory() . '/assets/css/critical.css';
+        if (file_exists($critical_css)) {
+            echo '<style>' . file_get_contents($critical_css) . '</style>';
+        }
+    }
+}
+add_action('wp_head', 'inline_critical_css', 2);

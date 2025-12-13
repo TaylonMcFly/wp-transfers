@@ -211,7 +211,7 @@ class TTU_Importer {
             $content .= "[ttu_vehicles_grid]\n\n";
         }
 
-        // Показываем CTA только на основных страницах
+        // Показываем CTA только на основных страницах и убираем лишние символы
         if (strpos($slug, 'transfer') === false && strpos($slug, 'route') === false && strpos($slug, 'district') === false) {
             $content .= "<!-- Призыв к действию (Book Now) -->\n";
             $content .= "<div class='ttu-cta-section' style='background: #f4f4f4; padding: 40px; text-align: center; margin-top: 20px;'>\n";

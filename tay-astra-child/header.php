@@ -132,7 +132,7 @@ function is_active_menu($slug) {
                     <a href="/" class="<?php echo is_active_menu('') ? 'active' : ''; ?>" data-i18n="nav_home"></a>
                 </li>
                 <li class="menu-item-has-children">
-                    <a href="/book-online/" class="<?php echo is_active_menu('book-online') ? 'active' : ''; ?>" data-i18n="nav_bookings"></a>
+                    <a href="/book/" class="<?php echo is_active_menu('book') ? 'active' : ''; ?>" data-i18n="nav_bookings"></a>
                     <ul class="sub-menu">
                     </ul>
                 </li>

@@ -21,10 +21,19 @@ function initBookingModal() {
     const bookLinks = document.querySelectorAll('a[data-i18n="book"], a[data-i18n="book_now"], .book-btn, [href*="book"], [data-book-modal]');
     
     bookLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            openBookingModal();
-        });
+        // Only prevent default behavior for specific elements that should open modal
+        if (!link.classList.contains('book-btn') && link.getAttribute('data-i18n') !== 'book_now') {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                openBookingModal();
+            });
+        } else {
+            // For book-btn and book_now elements, change behavior to navigate to /book/
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = '/book/';
+            });
+        }
     });
     
     // Also attach to navigation menu items that have booking links
