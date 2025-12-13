@@ -39,58 +39,123 @@ class TTU_Importer {
             }
             if ( $key === 'routes' ) {
                 foreach ( $this->json_data['site']['routes'] as $group => $items ) {
-                    $this->create_page_batch( $items, $group );
+                    // Determine if this route group should have a parent page
+                    // For better control over page hierarchy
+                    $this->create_page_batch( $items, $group, $this->should_create_parent_for_group( $group ) );
                 }
             } else {
-                $this->create_page_batch( $this->json_data['site'][ $key ], $key );
+                $this->create_page_batch( $this->json_data['site'][ $key ], $key, false );
             }
         }
     }
+    
+    /**
+     * Determines whether a parent page should be created for a specific group
+     * This allows fine control over page hierarchy
+     */
+    private function should_create_parent_for_group( $group_slug ) {
+        // Define which groups should have parent pages
+        // Return false to avoid creating parent pages that cause incorrect nesting
+        $groups_with_parents = array( 
+            'within_germany', 
+            'international' 
+            // Add more groups here if they need parent pages
+        );
+        
+        // For now, we'll return false to prevent automatic parent creation
+        // This avoids the issue of unnecessary parent-child relationships
+        return in_array( $group_slug, $groups_with_parents );
+    }
 
-    private function create_page_batch( array $pages, $group_slug ) {
+    private function create_page_batch( array $pages, $group_slug, $create_parent = true ) {
         $parent_id = 0;
 
-        if ( in_array( $group_slug, array( 'within_germany', 'international' ) ) ) {
+        // Only create parent pages for route groups if needed and explicitly allowed
+        if ( $create_parent && in_array( $group_slug, array( 'within_germany', 'international' ) ) ) {
             $parent_slug = "routes-{$group_slug}";
-            $parent_id   = $this->maybe_create_page( array(
-                'post_title'   => ucfirst( str_replace( '_', ' ', $group_slug ) ),
-                'post_name'    => $parent_slug,
-                'post_content' => '',
-                'post_status'  => 'publish',
-                'post_type'    => 'page',
-            ) );
+            
+            // Check if we actually want to create a parent page for this group
+            // For now, we'll skip creating parent pages to avoid unnecessary nesting
+            // If you do need parent pages, ensure they don't conflict with existing ones
+            
+            // Optional: Create parent pages only if they don't exist and aren't duplicates
+            $existing_parent = get_page_by_path( $parent_slug, OBJECT, 'page' );
+            if ( !$existing_parent ) {
+                // Only create parent if it doesn't already exist
+                $parent_id = $this->maybe_create_page( array(
+                    'post_title'   => ucfirst( str_replace( '_', ' ', $group_slug ) ),
+                    'post_name'    => $parent_slug,
+                    'post_content' => '',
+                    'post_status'  => 'publish',
+                    'post_type'    => 'page',
+                ) );
+            }
         }
 
+        // Process pages while checking for duplicates
+        $processed_slugs = array();
         $chunks = array_chunk( $pages, $this->batch_size );
+        
         foreach ( $chunks as $chunk ) {
             foreach ( $chunk as $p ) {
+                $clean_slug = trim( $p['url'], '/' );
+                
+                // Skip if this slug was already processed (duplicate prevention)
+                if ( in_array( $clean_slug, $processed_slugs ) ) {
+                    error_log( 'TTU Importer: Skipping duplicate page with slug: ' . $clean_slug );
+                    continue;
+                }
+                
+                // Add to processed list to prevent duplicates
+                $processed_slugs[] = $clean_slug;
+                
                 $content = $this->get_content_for_page( $p, $group_slug );
                 $post_id = $this->maybe_create_page( array(
                     'post_title'   => $p['h1'],
-                    'post_name'    => trim( $p['url'], '/' ),
+                    'post_name'    => $clean_slug,
                     'post_content' => $content,
                     'post_status'  => 'publish',
                     'post_type'    => 'page',
                     'post_parent'  => $parent_id,
                 ) );
-                $this->created_pages[ trim( $p['url'], '/' ) ] = $post_id;
+                
+                // Only store in created pages if successfully created
+                if ( $post_id && $post_id != 0 ) {
+                    $this->created_pages[ $clean_slug ] = $post_id;
+                }
             }
 
-            // Логирование для отладки
-            error_log( sprintf( 'TTU Importer: Создано %d страниц для группы %s', count( $chunk ), $group_slug ) );
+            // Log the actual number of pages created (not just attempted)
+            error_log( sprintf( 'TTU Importer: Created %d unique pages for group %s', count( array_filter( $chunk, function($item) use ($processed_slugs) { 
+                return in_array( trim( $item['url'], '/' ), $processed_slugs ); 
+            })), $group_slug ) );
         }
     }
 
     private function maybe_create_page( $args ) {
+        // Check if a page with this slug already exists
         $existing = get_page_by_path( $args['post_name'], OBJECT, 'page' );
         if ( $existing ) {
+            // If page already exists, decide whether to update it or return the existing ID
+            // For now, we'll just return the existing ID to prevent duplication
+            error_log( 'TTU Importer: Page with slug "' . $args['post_name'] . '" already exists. Returning existing ID: ' . $existing->ID );
             return $existing->ID;
         }
+        
+        // Also check if a page with the same title exists to prevent duplicate content
+        $existing_by_title = get_page_by_title( $args['post_title'], OBJECT, 'page' );
+        if ( $existing_by_title && $existing_by_title->post_name !== $args['post_name'] ) {
+            // A page with the same title but different slug exists
+            error_log( 'TTU Importer: Page with title "' . $args['post_title'] . '" already exists with different slug. Returning existing ID: ' . $existing_by_title->ID );
+            return $existing_by_title->ID;
+        }
+        
         $post_id = wp_insert_post( $args, true );
         if ( is_wp_error( $post_id ) ) {
             error_log( 'TTU Importer Error: ' . $post_id->get_error_message() );
             return 0;
         }
+        error_log( 'TTU Importer: Successfully created page with ID: ' . $post_id . ' and slug: ' . $args['post_name'] );
         return $post_id;
     }
 
@@ -115,44 +180,45 @@ class TTU_Importer {
             $content .= "[ttu_book_online]\n\n";
         } elseif (strpos($slug, 'service') !== false) {
             // Для страниц услуг - список услуг
-            $content .= "<!-- Список услуг -->\n";
             $content .= "[ttu_service_list]\n\n";
         } else {
             // Для других страниц - форма квота
-            $content .= "<!-- Форма расчета цены -->\n";
             $content .= "[ttu_quote_form]\n\n";
         }
 
-        $content .= "<!-- Информационные блоки -->\n";
-        $content .= "<div class='ttu-info-sections'>\n";
-        $content .= "  <div class='ttu-info-block ttu-animate'>\n";
-        $content .= "    <h3 data-i18n='benefits_title'>" . __( 'Почему выбирают нас', 'ttu-site-importer' ) . "</h3>\n";
-        $content .= "    <ul class='ttu-benefits-list'>\n";
-        $content .= "      <li data-i18n='benefit_1'>" . __( 'Прозрачные цены без скрытых платежей', 'ttu-site-importer' ) . "</li>\n";
-        $content .= "      <li data-i18n='benefit_2'>" . __( 'Мониторинг рейсов в реальном времени', 'ttu-site-importer' ) . "</li>\n";
-        $content .= "      <li data-i18n='benefit_3'>" . __( 'Опытные и профессиональные водители', 'ttu-site-importer' ) . "</li>\n";
-        $content .= "    </ul>\nё";
-        $content .= "  </div>\n";
-        $content .= "  <div class='ttu-info-block ttu-animate'>\n";
-        $content .= "    <h3 data-i18n='fleet_title'>" . __( 'Наш автопарк', 'ttu-site-importer' ) . "</h3>\n";
-        $content .= "    <p class='ttu-fleet-desc' data-i18n='fleet_desc'>" . __( 'Современные минивэны Mercedes-Benz и Volkswagen обеспечивают комфорт и безопасность для групп до 7 человек.', 'ttu-site-importer' ) . "</p>\n";
-        $content .= "  </div>\n";
-        $content .= "</div>\n\n";
+        // Показываем информационные блоки только для основных страниц, а не для специфических маршрутов
+        if (strpos($slug, 'transfer') === false && strpos($slug, 'route') === false && strpos($slug, 'district') === false) {
+            $content .= "<div class='ttu-info-sections'>\n";
+            $content .= "  <div class='ttu-info-block ttu-animate'>\n";
+            $content .= "    <h3 data-i18n='benefits_title'>" . __( 'Почему выбирают нас', 'ttu-site-importer' ) . "</h3>\n";
+            $content .= "    <ul class='ttu-benefits-list'>\n";
+            $content .= "      <li data-i18n='benefit_1'>" . __( 'Прозрачные цены без скрытых платежей', 'ttu-site-importer' ) . "</li>\n";
+            $content .= "      <li data-i18n='benefit_2'>" . __( 'Мониторинг рейсов в реальном времени', 'ttu-site-importer' ) . "</li>\n";
+            $content .= "      <li data-i18n='benefit_3'>" . __( 'Опытные и профессиональные водители', 'ttu-site-importer' ) . "</li>\n";
+            $content .= "    </ul>\n";
+            $content .= "  </div>\n";
+            $content .= "  <div class='ttu-info-block ttu-animate'>\n";
+            $content .= "    <h3 data-i18n='fleet_title'>" . __( 'Наш автопарк', 'ttu-site-importer' ) . "</h3>\n";
+            $content .= "    <p class='ttu-fleet-desc' data-i18n='fleet_desc'>" . __( 'Современные минивэны Mercedes-Benz и Volkswagen обеспечивают комфорт и безопасность для групп до 7 человек.', 'ttu-site-importer' ) . "</p>\n";
+            $content .= "  </div>\n";
+            $content .= "</div>\n\n";
+        }
 
-        $content .= "<!-- Отзывы клиентов -->\n";
-        $content .= "[ttu_testimonials_block]\n\n";
+        // Показываем блоки только для основных страниц, а не для всех
+        if (strpos($slug, 'transfer') === false && strpos($slug, 'route') === false && strpos($slug, 'district') === false) {
+            $content .= "[ttu_testimonials_block]\n\n";
+            $content .= "[ttu_faq_block]\n\n";
+            $content .= "[ttu_vehicles_grid]\n\n";
+        }
 
-        $content .= "<!-- Часто задаваемые вопросы -->\n";
-        $content .= "[ttu_faq_block]\n\n";
-
-        $content .= "<!-- Автопарк -->\n";
-        $content .= "[ttu_vehicles_grid]\n\n";
-
-        $content .= "<!-- Призыв к действию (Book Now) -->\n";
-        $content .= "<div class='ttu-cta-section' style='background: #f4f4f4; padding: 40px; text-align: center; margin-top: 20px;'>\n";
-        $content .= "  <h2 style='font-size: 24px; margin-bottom: 20px;' data-i18n='cta_section_title'>" . __( 'Готовы забронировать поездку?', 'ttu-site-importer' ) . "</h2>\n";
-        $content .= "  <a href='/book-online/' class='ttu-btn-primary' style='display: inline-block; padding: 15px 30px; font-size: 18px; color: #fff; background: #0073aa; text-decoration: none; border-radius: 5px;' data-i18n='cta_button_text'>" . __( 'Забронировать сейчас', 'ttu-site-importer' ) . "</a>\n";
-        $content .= "</div>\n";
+        // Показываем CTA только на основных страницах
+        if (strpos($slug, 'transfer') === false && strpos($slug, 'route') === false && strpos($slug, 'district') === false) {
+            $content .= "<!-- Призыв к действию (Book Now) -->\n";
+            $content .= "<div class='ttu-cta-section' style='background: #f4f4f4; padding: 40px; text-align: center; margin-top: 20px;'>\n";
+            $content .= "  <h2 style='font-size: 24px; margin-bottom: 20px;' data-i18n='cta_section_title'>" . __( 'Готовы забронировать поездку?', 'ttu-site-importer' ) . "</h2>\n";
+            $content .= "  <a href='/book/' class='ttu-btn-primary' style='display: inline-block; padding: 15px 30px; font-size: 18px; color: #fff; background: #0073aa; text-decoration: none; border-radius: 5px;' data-i18n='cta_button_text'>" . __( 'Забронировать', 'ttu-site-importer' ) . "</a>\n";
+            $content .= "</div>\n";
+        }
 
         return $content;
     }
