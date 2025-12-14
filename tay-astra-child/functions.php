@@ -100,6 +100,42 @@ function optimize_images($content) {
 }
 add_filter('the_content', 'optimize_images');
 
+// Versioning with hashes for cache busting
+function theme_versioned_asset($asset_path) {
+  $full_path = get_stylesheet_directory() . $asset_path;
+  $version = file_exists($full_path) ? filemtime($full_path) : time();
+  return get_stylesheet_directory_uri() . $asset_path . '?ver=' . $version;
+}
+
+// Function to add long-term caching headers
+function add_cache_headers_htaccess($rules) {
+    $cache_rules = "
+# BEGIN Cache Headers
+<IfModule mod_expires.c>
+    ExpiresActive on
+    ExpiresByType text/css \"access plus 1 year\"
+    ExpiresByType application/javascript \"access plus 1 year\"
+    ExpiresByType application/x-javascript \"access plus 1 year\"
+    ExpiresByType image/jpg \"access plus 1 year\"
+    ExpiresByType image/jpeg \"access plus 1 year\"
+    ExpiresByType image/gif \"access plus 1 year\"
+    ExpiresByType image/png \"access plus 1 year\"
+    ExpiresByType image/webp \"access plus 1 year\"
+    ExpiresByType image/svg+xml \"access plus 1 year\"
+    ExpiresByType image/x-icon \"access plus 1 year\"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <filesMatch \"\\.(css|js|jpg|jpeg|png|gif|webp|svg|ico)$\">
+        Header set Cache-Control \"public, max-age=31536000, immutable\"
+    </filesMatch>
+</IfModule>
+# END Cache Headers
+";
+    return $cache_rules . $rules;
+}
+add_filter('mod_rewrite_rules', 'add_cache_headers_htaccess');
+
 // Handle JavaScript optimization
 add_action('wp_enqueue_scripts', function() {
     // Theme custom script (only if file exists)
@@ -347,6 +383,22 @@ function tay_astra_child_ensure_jquery_for_elementor() {
     }
 }
 
+// Hide page titles when creating new pages
+function hide_page_titles($content) {
+    if (is_page() && !is_front_page()) {
+        // Remove the page title from the content
+        $content = preg_replace('/<h1[^>]*class="[^"]*entry-title[^"]*"[^>]*>.*?<\/h1>/i', '', $content, 1);
+    }
+    return $content;
+}
+add_filter('the_content', 'hide_page_titles', 1);
+
+// Alternative method: Add CSS to hide page titles
+function hide_page_titles_css() {
+    echo '<style>.page .entry-header, .page .entry-title, .page-title { display: none !important; }</style>';
+}
+add_action('wp_head', 'hide_page_titles_css', 999);
+
 // Исправление конфликтов с jQuery UI в Elementor
 add_action('wp_footer', 'tay_astra_child_elementor_jquery_fixes');
 function tay_astra_child_elementor_jquery_fixes() {
@@ -376,6 +428,9 @@ function tay_astra_child_elementor_jquery_fixes() {
         <?php
     }
 }
+
+// Include the Elementor dependency removal script
+include_once get_stylesheet_directory() . '/remove-elementor-dependency.php';
 
 /**
  * Гарантируем загрузку jQuery в редакторе Elementor
@@ -407,6 +462,32 @@ function remove_script_version($src) {
 }
 add_filter('script_loader_src', 'remove_script_version');
 add_filter('style_loader_src', 'remove_script_version');
+
+// Prevent Elementor from loading CSS on non-Elementor pages
+add_action('wp_enqueue_scripts', function() {
+  if (!is_page() || !did_action('elementor/loaded')) return;
+  
+  $post = get_post();
+  $is_elementor_page = get_post_meta($post->ID, '_elementor_edit_mode', true);
+  
+  if (!$is_elementor_page) {
+    wp_dequeue_style('elementor-frontend');
+    wp_dequeue_style('elementor-frontend-legacy');
+    wp_dequeue_script('elementor-frontend');
+  }
+}, 99);
+
+// Optimize font loading
+function optimize_font_loading() {
+    // Preconnect to Google Fonts
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>';
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
+    
+    // Load critical fonts with display=swap for faster rendering
+    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" media="print" onload="this.media=\'all\'">';
+    echo '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"></noscript>';
+}
+add_action('wp_head', 'optimize_font_loading', 1);
 
 // Optimize DOM size by removing unnecessary elements
 function optimize_head_cleanup() {
@@ -441,3 +522,39 @@ function inline_critical_css() {
     }
 }
 add_action('wp_head', 'inline_critical_css', 2);
+
+// Load non-critical CSS asynchronously
+function load_non_critical_css() {
+  if (wp_is_mobile()) {
+    echo '<link rel="stylesheet" href="' . get_stylesheet_directory_uri() . '/assets/css/non-critical.css" media="print" onload="this.media=\'all\'">';
+  }
+}
+add_action('wp_head', 'load_non_critical_css', 99);
+
+// Preload critical resources
+function preload_critical_resources() {
+  echo '<link rel="preload" href="' . get_stylesheet_directory_uri() . '/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>';
+  echo '<link rel="preload" href="' . get_stylesheet_directory_uri() . '/assets/js/main.min.js" as="script">';
+}
+add_action('wp_head', 'preload_critical_resources');
+
+// Minify HTML output
+function minify_html($html) {
+  $search = [
+    '/\>[^\S ]+/s',  // strip whitespaces after tags, except space
+    '/[^\S ]+\</s',  // strip whitespaces before tags, except space
+    '/(\s)+/s',      // shorten multiple whitespace sequences
+    '/<!--(.|\s)*?-->/' // remove HTML comments
+  ];
+  $replace = [
+    '>',
+    '<',
+    '\\1',
+    ''
+  ];
+  return preg_replace($search, $replace, $html);
+}
+
+if (!is_admin()) {
+  ob_start('minify_html');
+}
