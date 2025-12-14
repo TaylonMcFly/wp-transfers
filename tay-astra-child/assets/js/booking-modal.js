@@ -608,9 +608,9 @@ function validateStep(stepId) {
         } else {
             field.style.borderColor = '#ddd';
             // Remove error message if exists
-            const errorMsg = field.nextElementSibling;
-            if (errorMsg && errorMsg.classList.contains('error-message')) {
-                errorMsg.remove();
+            const existingErrorMsg = field.nextElementSibling;
+            if (existingErrorMsg && existingErrorMsg.classList.contains('error-message')) {
+                existingErrorMsg.remove();
             }
         }
     });

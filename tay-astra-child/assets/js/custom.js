@@ -352,7 +352,7 @@ function initAutocomplete() {
         
         const autocomplete = new google.maps.places.Autocomplete(input, {
             types: ['geocode'],
-            componentRestrictions: { country: 'gb' }
+            componentRestrictions: { country: 'de' }
         });
         
         autocomplete.addListener('place_changed', function() {
@@ -606,4 +606,43 @@ if (typeof jQuery !== 'undefined') {
         // Дополнительная инициализация для jQuery
         fixElementorConflicts();
     });
+}
+
+/**
+ * Open the booking modal
+ */
+function openBookingModal() {
+    // Apply translations to modal elements
+    applyModalTranslations();
+    
+    // Show modal
+    const modal = document.getElementById('booking-modal');
+    if (modal) {
+        modal.classList.add('active');
+        // Prevent body scroll
+        document.body.style.overflow = 'hidden';
+        
+        // Initialize first step if modal exists
+        showStep('step-contact');
+    } else {
+        console.warn('Booking modal not found. It may not be initialized yet.');
+        // Initialize booking modal if it doesn't exist
+        if (typeof initBookingModal !== 'undefined') {
+            initBookingModal();
+            // Then try to open it again
+            setTimeout(openBookingModal, 100);
+        }
+    }
+}
+
+/**
+ * Apply translations to modal elements
+ */
+function applyModalTranslations() {
+    // This function would apply translations to the modal elements
+    // For now, we'll just make sure the translation system is working
+    if (typeof T4A_LANG_DATA !== 'undefined' && T4A_LANG_DATA.lang_data) {
+        // The translation system should handle elements with data-i18n attributes
+        // This will be done automatically by the existing translation system
+    }
 }

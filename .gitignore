@@ -1,4 +1,10 @@
 ```
+# Build artifacts
+*.js.map
+*.min.js
+*.css.map
+*.min.css
+
 # Dependencies
 node_modules/
 
@@ -15,9 +21,7 @@ node_modules/
 .vscode/
 .idea/
 
-# Build artifacts
-dist/
-build/
-*.min.js
-*.min.css
+# OS generated files
+.DS_Store
+Thumbs.db
 ```
