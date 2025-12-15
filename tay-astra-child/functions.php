@@ -238,34 +238,7 @@ add_filter('script_loader_tag', function($tag, $handle) {
     return $tag;
 }, 10, 2);
 
-// Add long-term caching headers via .htaccess modification
-function add_cache_headers_htaccess($rules) {
-    $cache_rules = "
-# BEGIN Cache Headers
-<IfModule mod_expires.c>
-    ExpiresActive on
-    ExpiresByType text/css \"access plus 1 year\"
-    ExpiresByType application/javascript \"access plus 1 year\"
-    ExpiresByType application/x-javascript \"access plus 1 year\"
-    ExpiresByType image/jpg \"access plus 1 year\"
-    ExpiresByType image/jpeg \"access plus 1 year\"
-    ExpiresByType image/gif \"access plus 1 year\"
-    ExpiresByType image/png \"access plus 1 year\"
-    ExpiresByType image/webp \"access plus 1 year\"
-    ExpiresByType image/svg+xml \"access plus 1 year\"
-    ExpiresByType image/x-icon \"access plus 1 year\"
-</IfModule>
 
-<IfModule mod_headers.c>
-    <filesMatch \"\\.(css|js|jpg|jpeg|png|gif|webp|svg|ico)$\">
-        Header set Cache-Control \"public, max-age=31536000, immutable\"
-    </filesMatch>
-</IfModule>
-# END Cache Headers
-";
-    return $cache_rules . $rules;
-}
-add_filter('mod_rewrite_rules', 'add_cache_headers_htaccess');
 
 // Optimize Google Maps loading
 function optimize_google_maps_loading() {
@@ -453,15 +426,7 @@ function optimize_font_loading() {
 }
 add_action('wp_head', 'optimize_font_loading', 1);
 
-// Remove query strings from static resources
-function remove_script_version($src) {
-    if (strpos($src, 'ver=') !== false) {
-        $src = remove_query_arg('ver', $src);
-    }
-    return $src;
-}
-add_filter('script_loader_src', 'remove_script_version');
-add_filter('style_loader_src', 'remove_script_version');
+
 
 // Prevent Elementor from loading CSS on non-Elementor pages
 add_action('wp_enqueue_scripts', function() {
@@ -475,21 +440,7 @@ add_action('wp_enqueue_scripts', function() {
     wp_dequeue_style('elementor-frontend-legacy');
     wp_dequeue_script('elementor-frontend');
   }
-}, 99);
 
-// Optimize font loading
-function optimize_font_loading() {
-    // Preconnect to Google Fonts
-    echo '<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>';
-    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
-    
-    // Load critical fonts with display=swap for faster rendering
-    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" media="print" onload="this.media=\'all\'">';
-    echo '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"></noscript>';
-}
-add_action('wp_head', 'optimize_font_loading', 1);
-
-// Optimize DOM size by removing unnecessary elements
 function optimize_head_cleanup() {
     // Remove generator meta tag
     remove_action('wp_head', 'wp_generator');

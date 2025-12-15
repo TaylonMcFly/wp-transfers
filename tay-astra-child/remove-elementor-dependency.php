@@ -76,84 +76,84 @@ function remove_unnecessary_blocks_and_add_custom_solutions() {
     }, 10, 2);
 }
 
+// Register custom vehicle grid block
+function register_ttu_vehicle_grid_block() {
+    wp_enqueue_script(
+        'ttu-vehicle-grid-block',
+        get_stylesheet_directory_uri() . '/assets/js/blocks/vehicle-grid-block.js',
+        array('wp-blocks', 'wp-element', 'wp-editor'),
+        filemtime(get_stylesheet_directory() . '/assets/js/blocks/vehicle-grid-block.js')
+    );
+    
+    register_block_type('ttu/vehicles-grid', array(
+        'editor_script' => 'ttu-vehicle-grid-block',
+        'render_callback' => 'render_ttu_vehicles_grid_block'
+    ));
+}
+
+function render_ttu_vehicles_grid_block($attributes) {
+    ob_start();
+    include get_stylesheet_directory() . '/templates/vehicles-grid.php';
+    return ob_get_clean();
+}
+
+// Register custom booking form block
+function register_ttu_booking_form_block() {
+    wp_enqueue_script(
+        'ttu-booking-form-block',
+        get_stylesheet_directory_uri() . '/assets/js/blocks/booking-form-block.js',
+        array('wp-blocks', 'wp-element', 'wp-editor'),
+        filemtime(get_stylesheet_directory() . '/assets/js/blocks/booking-form-block.js')
+    );
+    
+    register_block_type('ttu/booking-form', array(
+        'editor_script' => 'ttu-booking-form-block',
+        'render_callback' => 'render_ttu_booking_form_block'
+    ));
+}
+
+function render_ttu_booking_form_block($attributes) {
+    ob_start();
+    include get_stylesheet_directory() . '/templates/booking-form.php';
+    return ob_get_clean();
+}
+
+// Register custom contact form block
+function register_ttu_contact_form_block() {
+    wp_enqueue_script(
+        'ttu-contact-form-block',
+        get_stylesheet_directory_uri() . '/assets/js/blocks/contact-form-block.js',
+        array('wp-blocks', 'wp-element', 'wp-editor'),
+        filemtime(get_stylesheet_directory() . '/assets/js/blocks/contact-form-block.js')
+    );
+    
+    register_block_type('ttu/contact-form', array(
+        'editor_script' => 'ttu-contact-form-block',
+        'render_callback' => 'render_ttu_contact_form_block'
+    ));
+}
+
+function render_ttu_contact_form_block($attributes) {
+    ob_start();
+    include get_stylesheet_directory() . '/templates/contact-form.php';
+    return ob_get_clean();
+}
+
 // Add custom blocks that match the design style
 function add_custom_blocks_for_design_style() {
-    // Register custom vehicle grid block
-    function register_ttu_vehicle_grid_block() {
-        wp_enqueue_script(
-            'ttu-vehicle-grid-block',
-            get_template_directory_uri() . '/assets/js/blocks/vehicle-grid-block.js',
-            array('wp-blocks', 'wp-element', 'wp-editor'),
-            filemtime(get_template_directory() . '/assets/js/blocks/vehicle-grid-block.js')
-        );
-        
-        register_block_type('ttu/vehicles-grid', array(
-            'editor_script' => 'ttu-vehicle-grid-block',
-            'render_callback' => 'render_ttu_vehicles_grid_block'
-        ));
-    }
-    
-    function render_ttu_vehicles_grid_block($attributes) {
-        ob_start();
-        include get_template_directory() . '/templates/vehicles-grid.php';
-        return ob_get_clean();
-    }
-    
-    // Register custom booking form block
-    function register_ttu_booking_form_block() {
-        wp_enqueue_script(
-            'ttu-booking-form-block',
-            get_template_directory_uri() . '/assets/js/blocks/booking-form-block.js',
-            array('wp-blocks', 'wp-element', 'wp-editor'),
-            filemtime(get_template_directory() . '/assets/js/blocks/booking-form-block.js')
-        );
-        
-        register_block_type('ttu/booking-form', array(
-            'editor_script' => 'ttu-booking-form-block',
-            'render_callback' => 'render_ttu_booking_form_block'
-        ));
-    }
-    
-    function render_ttu_booking_form_block($attributes) {
-        ob_start();
-        include get_template_directory() . '/templates/booking-form.php';
-        return ob_get_clean();
-    }
-    
-    // Register custom contact form block
-    function register_ttu_contact_form_block() {
-        wp_enqueue_script(
-            'ttu-contact-form-block',
-            get_template_directory_uri() . '/assets/js/blocks/contact-form-block.js',
-            array('wp-blocks', 'wp-element', 'wp-editor'),
-            filemtime(get_template_directory() . '/assets/js/blocks/contact-form-block.js')
-        );
-        
-        register_block_type('ttu/contact-form', array(
-            'editor_script' => 'ttu-contact-form-block',
-            'render_callback' => 'render_ttu_contact_form_block'
-        ));
-    }
-    
-    function render_ttu_contact_form_block($attributes) {
-        ob_start();
-        include get_template_directory() . '/templates/contact-form.php';
-        return ob_get_clean();
-    }
-    
     add_action('init', 'register_ttu_vehicle_grid_block');
     add_action('init', 'register_ttu_booking_form_block');
     add_action('init', 'register_ttu_contact_form_block');
 }
 
 // Initialize the custom blocks
-remove_unnecessary_blocks_and_add_custom_solutions();
-add_custom_blocks_for_design_style();
+add_action('init', 'remove_unnecessary_blocks_and_add_custom_solutions');
+add_action('init', 'add_custom_blocks_for_design_style');
 
 // Create custom templates for the blocks
 function create_custom_templates_for_blocks() {
     // Create directory if it doesn't exist
-    $templates_dir = get_template_directory() . '/templates';
+    $templates_dir = get_stylesheet_directory() . '/templates';
     if (!file_exists($templates_dir)) {
         wp_mkdir_p($templates_dir);
     }
@@ -307,5 +307,3 @@ function create_custom_templates_for_blocks() {
     }
 }
 
-// Initialize the templates
-create_custom_templates_for_blocks();
