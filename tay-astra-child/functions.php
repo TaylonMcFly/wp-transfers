@@ -420,26 +420,42 @@ function optimize_font_loading() {
     echo '<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>';
     echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
     
-    // Load critical fonts with display=swap for faster rendering
-    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" media="print" onload="this.media=\'all\'">';
+    // Preload critical Roboto font for faster loading
+    echo '<link rel="preload" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" as="style" onload="this.onload=null;this.rel=\'stylesheet\'">';
+    echo '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"></noscript>';
+    
+    // Load Inter font as fallback
+    echo '<link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel=\'stylesheet\'">';
     echo '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"></noscript>';
 }
 add_action('wp_head', 'optimize_font_loading', 1);
+
+// Add font display optimization
+function add_font_display_optimization() {
+    echo '<style>body { font-family: Roboto, Inter, system-ui, sans-serif; }</style>';
+}
+add_action('wp_head', 'add_font_display_optimization', 2);
 
 
 
 // Prevent Elementor from loading CSS on non-Elementor pages
 add_action('wp_enqueue_scripts', function() {
-  if (!is_page() || !did_action('elementor/loaded')) return;
+  if (!is_page()) return;
   
+  // Check if this is an Elementor page
   $post = get_post();
-  $is_elementor_page = get_post_meta($post->ID, '_elementor_edit_mode', true);
+  if (!$post) return;
   
-  if (!$is_elementor_page) {
+  $is_elementor_page = get_post_meta($post->ID, '_elementor_edit_mode', true);
+  $has_elementor_data = get_post_meta($post->ID, '_elementor_data', true);
+  
+  // Only dequeue if this page is not using Elementor
+  if (!$is_elementor_page && empty($has_elementor_data)) {
     wp_dequeue_style('elementor-frontend');
     wp_dequeue_style('elementor-frontend-legacy');
     wp_dequeue_script('elementor-frontend');
   }
+}, 100);
 
 function optimize_head_cleanup() {
     // Remove generator meta tag

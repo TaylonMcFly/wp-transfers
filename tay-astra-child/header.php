@@ -125,9 +125,9 @@ function is_active_menu($slug) {
         </div>
     </div>
     <!-- Navigation Bar -->
-    <nav class="nav-bar">
+    <nav class="nav-bar" role="navigation" aria-label="Main navigation">
         <div class="nav-container">
-            <ul id="nav-menu" class="nav-menu" role="navigation">
+            <ul id="nav-menu" class="nav-menu">
                 <li>
                     <a href="/" class="<?php echo is_active_menu('') ? 'active' : ''; ?>" data-i18n="nav_home"></a>
                 </li>
@@ -160,3 +160,4 @@ function is_active_menu($slug) {
         </div>
     </nav>
 </header>
+<main role="main">
