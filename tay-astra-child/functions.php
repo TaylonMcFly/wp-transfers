@@ -11,6 +11,7 @@
  * - Настройку шаблона
  * - Исправление конфликтов с Elementor
  */
+
 // Remove unnecessary scripts and styles
 add_action('init', function() {
     // Disable Gutenberg block styles
@@ -78,9 +79,12 @@ add_filter('style_loader_tag', function($tag, $handle, $href) {
 // Add critical CSS inlining
 function add_critical_css() {
     if (is_front_page() || is_home()) {
-        echo '<style type="text/css">';
-        echo file_get_contents(get_stylesheet_directory() . '/assets/css/critical.css');
-        echo '</style>';
+        $critical_css_path = get_stylesheet_directory() . '/assets/css/critical.css';
+        if (file_exists($critical_css_path)) {
+            echo '<style type="text/css">';
+            echo file_get_contents($critical_css_path);
+            echo '</style>';
+        }
     }
 }
 add_action('wp_head', 'add_critical_css', 1);
@@ -238,35 +242,6 @@ add_filter('script_loader_tag', function($tag, $handle) {
     return $tag;
 }, 10, 2);
 
-// Add long-term caching headers via .htaccess modification
-function add_cache_headers_htaccess($rules) {
-    $cache_rules = "
-# BEGIN Cache Headers
-<IfModule mod_expires.c>
-    ExpiresActive on
-    ExpiresByType text/css \"access plus 1 year\"
-    ExpiresByType application/javascript \"access plus 1 year\"
-    ExpiresByType application/x-javascript \"access plus 1 year\"
-    ExpiresByType image/jpg \"access plus 1 year\"
-    ExpiresByType image/jpeg \"access plus 1 year\"
-    ExpiresByType image/gif \"access plus 1 year\"
-    ExpiresByType image/png \"access plus 1 year\"
-    ExpiresByType image/webp \"access plus 1 year\"
-    ExpiresByType image/svg+xml \"access plus 1 year\"
-    ExpiresByType image/x-icon \"access plus 1 year\"
-</IfModule>
-
-<IfModule mod_headers.c>
-    <filesMatch \"\\.(css|js|jpg|jpeg|png|gif|webp|svg|ico)$\">
-        Header set Cache-Control \"public, max-age=31536000, immutable\"
-    </filesMatch>
-</IfModule>
-# END Cache Headers
-";
-    return $cache_rules . $rules;
-}
-add_filter('mod_rewrite_rules', 'add_cache_headers_htaccess');
-
 // Optimize Google Maps loading
 function optimize_google_maps_loading() {
     if (is_page_template('route-map.php') || has_shortcode(get_post()->post_content, 'ttu_route_map')) {
@@ -301,7 +276,10 @@ add_action('wp_footer', 'optimize_google_maps_loading');
 
 // Remove query strings from static resources
 function remove_script_version($src) {
-    return remove_query_arg('ver', $src);
+    if (strpos($src, 'ver=') !== false) {
+        $src = remove_query_arg('ver', $src);
+    }
+    return $src;
 }
 add_filter('script_loader_src', 'remove_script_version');
 add_filter('style_loader_src', 'remove_script_version');
@@ -312,7 +290,7 @@ add_action('wp_ajax_nopriv_get_vehicles', 'get_vehicles_callback');
 
 function get_vehicles_callback() {
     // Verify nonce
-    if (!wp_verify_nonce($_POST['_ajax_nonce'], 't4a-ajax-nonce')) {
+    if (!wp_verify_nonce($_POST['_ajax_nonce'] ?? '', 't4a-ajax-nonce')) {
         wp_die('Security check failed');
     }
     
@@ -337,6 +315,7 @@ function get_vehicles_callback() {
     
     wp_send_json_success($active_vehicles);
 }
+
 function get_current_lang() {
     // Priority: GET parameter > Cookie > Browser > Default
     $supported_langs = ['en', 'fr', 'ru', 'es', 'pt'];
@@ -387,7 +366,7 @@ function tay_astra_child_ensure_jquery_for_elementor() {
 function hide_page_titles($content) {
     if (is_page() && !is_front_page()) {
         // Remove the page title from the content
-        $content = preg_replace('/<h1[^>]*class="[^"]*entry-title[^"]*"[^>]*>.*?<\/h1>/i', '', $content, 1);
+        $content = preg_replace('/<h1[^>]*class=\"[^\"]*entry-title[^\"]*\"[^>]*>.*?<\\/h1>/i', '', $content, 1);
     }
     return $content;
 }
@@ -430,7 +409,9 @@ function tay_astra_child_elementor_jquery_fixes() {
 }
 
 // Include the Elementor dependency removal script
-include_once get_stylesheet_directory() . '/remove-elementor-dependency.php';
+if (file_exists(get_stylesheet_directory() . '/remove-elementor-dependency.php')) {
+    include_once get_stylesheet_directory() . '/remove-elementor-dependency.php';
+}
 
 /**
  * Гарантируем загрузку jQuery в редакторе Elementor
@@ -453,16 +434,6 @@ function optimize_font_loading() {
 }
 add_action('wp_head', 'optimize_font_loading', 1);
 
-// Remove query strings from static resources
-function remove_script_version($src) {
-    if (strpos($src, 'ver=') !== false) {
-        $src = remove_query_arg('ver', $src);
-    }
-    return $src;
-}
-add_filter('script_loader_src', 'remove_script_version');
-add_filter('style_loader_src', 'remove_script_version');
-
 // Prevent Elementor from loading CSS on non-Elementor pages
 add_action('wp_enqueue_scripts', function() {
   if (!is_page() || !did_action('elementor/loaded')) return;
@@ -476,18 +447,6 @@ add_action('wp_enqueue_scripts', function() {
     wp_dequeue_script('elementor-frontend');
   }
 }, 99);
-
-// Optimize font loading
-function optimize_font_loading() {
-    // Preconnect to Google Fonts
-    echo '<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>';
-    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
-    
-    // Load critical fonts with display=swap for faster rendering
-    echo '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" media="print" onload="this.media=\'all\'">';
-    echo '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"></noscript>';
-}
-add_action('wp_head', 'optimize_font_loading', 1);
 
 // Optimize DOM size by removing unnecessary elements
 function optimize_head_cleanup() {
