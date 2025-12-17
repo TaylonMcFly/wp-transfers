@@ -1,14 +1,19 @@
 ```
-# Build artifacts
-assets/css/*.min.css
-assets/css/maps/
-assets/js/*.min.js
-*.map
+# WordPress specific
+.htaccess
+wp-config.php
+wp-content/uploads/
+*.sql
 
-# Cache directories
-.sass-cache/
-.npm/
-.yarn/
+# Dependencies
+node_modules/
+vendor/
+
+# Build artifacts
+dist/
+build/
+*.min.js
+*.min.css
 
 # Logs
 *.log
@@ -16,12 +21,19 @@ assets/js/*.min.js
 # Environment
 .env
 .env.local
-.env.*
+*.env.*
 
-# Editor files
+# Editors
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Cache
+.cache/
+*.cache
 ```

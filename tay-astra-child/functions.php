@@ -525,3 +525,133 @@ function minify_html($html) {
 if (!is_admin()) {
   ob_start('minify_html');
 }
+
+/**
+ * Оптимизация загрузки jQuery и Elementor ресурсов
+ */
+function optimize_elementor_and_jquery_loading() {
+    // Отложенная загрузка jQuery на страницах без Elementor
+    if (!is_admin() && !is_elementor_editor() && !doing_action('elementor/editor/before_enqueue_scripts')) {
+        // Проверяем, используется ли Elementor на текущей странице
+        if (!is_elementor_used_on_page_tay()) {
+            // Удаляем jQuery, если он не нужен
+            wp_dequeue_script('jquery');
+            wp_deregister_script('jquery');
+        }
+    }
+    
+    // Условная загрузка ресурсов Elementor только на страницах, где они используются
+    if (is_admin() || is_elementor_editor() || doing_action('elementor/editor/before_enqueue_scripts')) {
+        return;
+    }
+
+    if (!is_elementor_used_on_page_tay()) {
+        wp_dequeue_style('elementor-frontend');
+        wp_dequeue_script('elementor-frontend');
+    }
+}
+add_action('wp_enqueue_scripts', 'optimize_elementor_and_jquery_loading', 100);
+
+
+
+/**
+ * Проверяет, находится ли пользователь в редакторе Elementor
+ */
+function is_elementor_editor() {
+    return isset($_GET['action']) && $_GET['action'] === 'elementor';
+}
+
+/**
+ * Добавляет атрибут defer для jQuery и других JS файлов
+ */
+function add_defer_to_jquery($tag, $handle) {
+    if ('jquery-core' === $handle || 'jquery' === $handle) {
+        // Добавляем defer только если не используется Elementor или на странице без Elementor
+        if (!is_elementor_used_on_page_tay()) {
+            return str_replace(' src', ' defer src', $tag);
+        }
+    }
+    return $tag;
+}
+add_filter('script_loader_tag', 'add_defer_to_jquery', 10, 2);
+
+/**
+ * Оптимизированный способ предзагрузки критических ресурсов
+ */
+function optimized_preload_resources() {
+    // Предзагрузка критических CSS файлов
+    echo '<link rel="preload" href="' . get_template_directory_uri() . '/assets/css/minified/main.min.css" as="style">' . "\n";
+    
+    // Предзагрузка jQuery если он будет использоваться
+    global $post;
+    if ($post && is_elementor_used_on_page_tay()) {
+        echo '<link rel="preload" href="' . site_url('/wp-includes/js/jquery/jquery.min.js') . '" as="script">' . "\n";
+    }
+    
+    // Предзагрузка Elementor CSS если используется
+    if ($post && is_elementor_used_on_page_tay()) {
+        echo '<link rel="preload" href="' . site_url('/wp-content/plugins/elementor/assets/css/frontend.min.css') . '" as="style">' . "\n";
+    }
+}
+add_action('wp_head', 'optimized_preload_resources', 1);
+
+/**
+ * Улучшенная оптимизация загрузки шрифтов
+ */
+function enhanced_font_optimization() {
+    // Заменяем предыдущую функцию оптимизации шрифтов
+    echo '<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>' . "\n";
+    echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+    
+    // Прелоад самого важного начертания Roboto
+    echo '<link rel="preload" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" as="style" onload="this.onload=null;this.rel=\'stylesheet\'">' . "\n";
+    echo '<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"></noscript>' . "\n";
+}
+// Заменяем предыдущий хук для оптимизации шрифтов
+remove_action('wp_head', 'optimize_font_loading');
+add_action('wp_head', 'enhanced_font_optimization', 1);
+
+/**
+ * Дополнительные оптимизации для ускорения загрузки
+ */
+function additional_performance_optimizations() {
+    // Удаляем ненужные CSS/JS файлы WordPress на страницах без комментариев
+    if (!is_singular() || !comments_open() || !get_option('thread_comments')) {
+        wp_dequeue_script('comment-reply');
+    }
+    
+    // Оптимизация загрузки Google Fonts
+    wp_dequeue_style('google-fonts-for-backup');
+}
+add_action('wp_enqueue_scripts', 'additional_performance_optimizations', 20);
+
+/**
+ * Асинхронная загрузка CSS файлов
+ */
+function load_css_asynchronously($html, $handle, $href, $media) {
+    if (false !== strpos($handle, 'tay-') || false !== strpos($handle, 'elementor')) {
+        $html = "<link rel='preload' as='style' onload=\"this.onload=null;this.rel='stylesheet'\" href='{$href}' media='{$media}'>";
+    }
+    return $html;
+}
+add_filter('style_loader_tag', 'load_css_asynchronously', 10, 4);
+
+
+/**
+ * Оптимизированная версия функции для отключения jQuery
+ */
+function optimized_jquery_management() {
+    if (is_admin() || is_elementor_editor() || doing_action('elementor/editor/before_enqueue_scripts')) {
+        return;
+    }
+
+    if (!is_elementor_used_on_page_tay()) {
+        // Отключаем jQuery если не используется Elementor
+        if (!wp_script_is('jquery', 'enqueued')) {
+            wp_dequeue_script('jquery-core');
+            wp_deregister_script('jquery');
+            wp_dequeue_script('jquery-migrate');
+        }
+    }
+}
+add_action('wp_enqueue_scripts', 'optimized_jquery_management', 101);
