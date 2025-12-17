@@ -37,12 +37,12 @@ add_action('wp_enqueue_scripts', function() {
         // wp_deregister_script('jquery');
     }
     
-    // Enqueue modern content styles
+    // Enqueue consolidated design styles
     wp_enqueue_style(
-        'tay-content-styles',
-        get_stylesheet_directory_uri() . '/assets/css/content-styles.css',
+        'tay-consolidated-design',
+        get_stylesheet_directory_uri() . '/assets/css/consolidated-design.css',
         [],
-        filemtime(get_stylesheet_directory() . '/assets/css/content-styles.css')
+        filemtime(get_stylesheet_directory() . '/assets/css/consolidated-design.css')
     );
 }, 20);
 
@@ -54,6 +54,14 @@ add_action('wp_enqueue_scripts', function() {
         get_stylesheet_directory_uri() . '/assets/css/custom.css', 
         [], 
         filemtime(get_stylesheet_directory() . '/assets/css/custom.css') // Version based on file modification time
+    );
+    
+    // Responsive overrides
+    wp_enqueue_style(
+        'tay-responsive-overrides',
+        get_stylesheet_directory_uri() . '/assets/css/responsive-overrides.css',
+        ['tay-custom-css'], // depend on custom.css
+        filemtime(get_stylesheet_directory() . '/assets/css/responsive-overrides.css')
     );
     
     // Font Awesome (load only solid icons to reduce size)
@@ -179,6 +187,21 @@ add_action('wp_enqueue_scripts', function() {
             'nonce' => wp_create_nonce('t4a-ajax-nonce')
         ));
         // === Конец локализации ===
+    }
+    
+    // Responsive design script
+    $responsive_js_path = get_stylesheet_directory() . '/assets/js/responsive-design.js';
+    if (file_exists($responsive_js_path)) {
+        wp_enqueue_script(
+            'tay-responsive-design',
+            get_stylesheet_directory_uri() . '/assets/js/responsive-design.js',
+            ['tay-custom-js'], // depend on custom.js to ensure it runs after
+            filemtime($responsive_js_path),
+            true
+        );
+        
+        // Make the script load with defer attribute
+        wp_script_add_data('tay-responsive-design', 'strategy', 'defer');
     }
     
     // Booking modal script
