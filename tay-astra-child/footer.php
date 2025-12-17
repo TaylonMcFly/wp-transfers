@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 </div> <!-- ast-container -->
 </div><!-- #content -->
+</main>
 <footer id="custom-footer" class="site-footer" role="contentinfo">
 	<div class="footer-top">
 		<div class="footer-column tweets-feed">
@@ -17,15 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="footer-quick-links">
 				<h4 data-i18n="quick_links"></h4>
 				<ul>
-					<li><a href="<?php echo esc_url(home_url('/')); ?>" data-i18n="home"></a></li>
-					<hr class="footer-divider-small" />
-					<li><a href="<?php echo esc_url(home_url('/book-online')); ?>" data-i18n="book"></a></li>
-					<hr class="footer-divider-small" />
-					<li><a href="<?php echo esc_url(home_url('/areas-covered')); ?>" data-i18n="areas"></a></li>
-					<hr class="footer-divider-small" />
-					<li><a href="<?php echo esc_url(home_url('/contact')); ?>" data-i18n="contact_link"></a></li>
-					<hr class="footer-divider-small" />
-					<li><a href="<?php echo esc_url(home_url('/privacy-policy')); ?>" data-i18n="privacy"></a></li>
+					<li><a href="<?php echo esc_url(home_url('/')); ?>" data-i18n="home" aria-label="Home"></a></li>
+					<li><a href="<?php echo esc_url(home_url('/book-online')); ?>" data-i18n="book" aria-label="Book Online"></a></li>
+					<li><a href="<?php echo esc_url(home_url('/areas-covered')); ?>" data-i18n="areas" aria-label="Areas Covered"></a></li>
+					<li><a href="<?php echo esc_url(home_url('/contact')); ?>" data-i18n="contact_link" aria-label="Contact Us"></a></li>
+					<li><a href="<?php echo esc_url(home_url('/privacy-policy')); ?>" data-i18n="privacy" aria-label="Privacy Policy"></a></li>
 				</ul>
 			</div>
 		</div>

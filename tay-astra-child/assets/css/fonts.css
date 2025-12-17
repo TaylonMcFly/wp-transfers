@@ -1,0 +1,8 @@
+/* assets/css/fonts.css */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/inter-v12-latin-regular.woff2') format('woff2');
+}

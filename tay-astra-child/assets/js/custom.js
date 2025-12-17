@@ -352,7 +352,7 @@ function initAutocomplete() {
         
         const autocomplete = new google.maps.places.Autocomplete(input, {
             types: ['geocode'],
-            componentRestrictions: { country: 'gb' }
+            componentRestrictions: { country: 'de' }
         });
         
         autocomplete.addListener('place_changed', function() {
@@ -568,36 +568,62 @@ function initMobileMenu() {
  * Исправление конфликтов с Elementor
  */
 function fixElementorConflicts() {
-    // Проверяем, загружен ли Elementor
-    if (typeof elementor === 'undefined' || typeof jQuery.ui === 'undefined') {
+    // Проверяем, загружен ли jQuery и Elementor
+    if (typeof jQuery === 'undefined' || typeof elementor === 'undefined') {
         return;
     }
     
     // Исправление конфликта с jQuery UI Sortable
     if (jQuery.ui && jQuery.ui.sortable && !jQuery.ui.sortable.prototype._t4a_fixed) {
-        jQuery.widget("ui.sortable", jQuery.ui.sortable, {
-            _mouseDrag: function(event) {
-                try {
-                    this._super(event);
-                } catch (e) {
-                    console.warn('Sortable error ignored:', e);
-                }
-            }
-        });
+        // Сохраняем оригинальный метод
+        const originalMouseDrag = jQuery.ui.sortable.prototype._mouseDrag;
+        const originalRefresh = jQuery.ui.sortable.prototype.refreshPositions;
         
+        // Оборачиваем _mouseDrag в try-catch
+        jQuery.ui.sortable.prototype._mouseDrag = function(event) {
+            try {
+                return originalMouseDrag.apply(this, arguments);
+            } catch (e) {
+                console.warn('Sortable mouseDrag error ignored:', e);
+                return false;
+            }
+        };
+        
+        // Оборачиваем refreshPositions в try-catch
+        jQuery.ui.sortable.prototype.refreshPositions = function() {
+            try {
+                return originalRefresh.apply(this, arguments);
+            } catch (e) {
+                console.warn('Sortable refreshPositions error ignored:', e);
+                return false;
+            }
+        };
+        
+        // Помечаем как исправленный
         jQuery.ui.sortable.prototype._t4a_fixed = true;
     }
     
     // Дополнительные исправления для Elementor
-    document.addEventListener('elementor/frontend/init', function() {
-        console.log('Elementor frontend initialized. Applying fixes...');
-        // Можно добавить дополнительные исправления здесь
-    });
+    if (typeof elementor !== 'undefined') {
+        elementor.on('frontend:init', function() {
+            console.log('Elementor frontend initialized. Applying fixes...');
+            // Можно добавить дополнительные исправления здесь
+        });
+    }
 }
 
 // Инициализируем исправления для Elementor после полной загрузки
 document.addEventListener('DOMContentLoaded', function() {
+    // Попробовать исправить конфликты сразу
+    fixElementorConflicts();
+    
+    // И повторить через 1 секунду на случай, если Elementor еще не полностью загрузился
     setTimeout(fixElementorConflicts, 1000);
+    
+    // И ещё раз при полной загрузке всех ресурсов
+    window.addEventListener('load', function() {
+        setTimeout(fixElementorConflicts, 500);
+    });
 });
 
 // Проверяем, загружен ли jQuery (для совместимости)
@@ -606,4 +632,43 @@ if (typeof jQuery !== 'undefined') {
         // Дополнительная инициализация для jQuery
         fixElementorConflicts();
     });
+}
+
+/**
+ * Open the booking modal
+ */
+function openBookingModal() {
+    // Apply translations to modal elements
+    applyModalTranslations();
+    
+    // Show modal
+    const modal = document.getElementById('booking-modal');
+    if (modal) {
+        modal.classList.add('active');
+        // Prevent body scroll
+        document.body.style.overflow = 'hidden';
+        
+        // Initialize first step if modal exists
+        showStep('step-contact');
+    } else {
+        console.warn('Booking modal not found. It may not be initialized yet.');
+        // Initialize booking modal if it doesn't exist
+        if (typeof initBookingModal !== 'undefined') {
+            initBookingModal();
+            // Then try to open it again
+            setTimeout(openBookingModal, 100);
+        }
+    }
+}
+
+/**
+ * Apply translations to modal elements
+ */
+function applyModalTranslations() {
+    // This function would apply translations to the modal elements
+    // For now, we'll just make sure the translation system is working
+    if (typeof T4A_LANG_DATA !== 'undefined' && T4A_LANG_DATA.lang_data) {
+        // The translation system should handle elements with data-i18n attributes
+        // This will be done automatically by the existing translation system
+    }
 }

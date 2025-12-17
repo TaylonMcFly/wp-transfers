@@ -1,0 +1,29 @@
+{
+  "name": "airporttransferberlin-mobile-optimization",
+  "version": "1.0.0",
+  "description": "Mobile performance optimization for airporttransferberlin.com",
+  "main": "index.js",
+  "scripts": {
+    "critical-css": "node critical-css-generator.js",
+    "purge-elementor": "npx purgecss --config purge-elementor-css.js",
+    "lighthouse": "lighthouse https://airporttransferberlin.com --emulated-form-factor=mobile --throttling-method=provided --output=json --output-path=./lighthouse-results.json",
+    "optimize-images": "sharp convert assets/images/*.{jpg,png} --format webp --quality 75 --output assets/images/webp/"
+  },
+  "dependencies": {
+    "puppeteer": "^19.0.0",
+    "critical": "^6.0.0",
+    "@fullhuman/postcss-purgecss": "^5.0.0",
+    "glob-all": "^3.3.1",
+    "lighthouse": "^10.4.0",
+    "sharp-cli": "^1.18.0"
+  },
+  "keywords": [
+    "performance",
+    "mobile",
+    "optimization",
+    "wordpress",
+    "elementor"
+  ],
+  "author": "Performance Optimization Team",
+  "license": "MIT"
+}

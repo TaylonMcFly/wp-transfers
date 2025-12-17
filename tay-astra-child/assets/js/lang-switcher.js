@@ -366,7 +366,7 @@ function initTransportCard(card) {
     const imageInput = card.querySelector('.transport-image-input');
     const imagePreview = card.querySelector('.transport-image-preview');
     const uploadBtn = card.querySelector('.upload-transport-image');
-    const removeBtn = card.querySelector('.remove-transport-image');
+    const imageRemoveBtn = card.querySelector('.remove-transport-image');
     if (uploadBtn && imageInput) {
         uploadBtn.addEventListener('click', function(e) {
             e.preventDefault();

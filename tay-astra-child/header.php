@@ -125,14 +125,14 @@ function is_active_menu($slug) {
         </div>
     </div>
     <!-- Navigation Bar -->
-    <nav class="nav-bar">
+    <nav class="nav-bar" role="navigation" aria-label="Main navigation">
         <div class="nav-container">
-            <ul id="nav-menu" class="nav-menu" role="navigation">
+            <ul id="nav-menu" class="nav-menu">
                 <li>
                     <a href="/" class="<?php echo is_active_menu('') ? 'active' : ''; ?>" data-i18n="nav_home"></a>
                 </li>
                 <li class="menu-item-has-children">
-                    <a href="/book-online/" class="<?php echo is_active_menu('book-online') ? 'active' : ''; ?>" data-i18n="nav_bookings"></a>
+                    <a href="/book/" class="<?php echo is_active_menu('book') ? 'active' : ''; ?>" data-i18n="nav_bookings"></a>
                     <ul class="sub-menu">
                     </ul>
                 </li>
@@ -160,3 +160,4 @@ function is_active_menu($slug) {
         </div>
     </nav>
 </header>
+<main role="main">
