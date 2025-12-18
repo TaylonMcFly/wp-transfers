@@ -420,6 +420,7 @@ class Taylon_Transfer_Ultimate {
         }
         // Используем правильные имена файлов
         wp_enqueue_style('ttu-main-styles', TTU_PLUGIN_URL . 'assets/css/frontend.css', [], TTU_VERSION);
+        wp_enqueue_style('ttu-responsive-styles', TTU_PLUGIN_URL . 'assets/css/responsive.css', [], TTU_VERSION);
         
         $api_key = get_option('ttu_google_api_key', '');
         if (!empty($api_key)) {

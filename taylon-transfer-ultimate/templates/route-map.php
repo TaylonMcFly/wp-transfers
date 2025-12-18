@@ -7,7 +7,7 @@
  */
 
 // Load import data (relative to this plugin directory)
-$import_data_file = TTU_PLUGIN_DIR . '../ttu-site-importer/import-data.json';
+$import_data_file = TTU_PLUGIN_DIR . '../../ttu-site-importer/import-data.json';
 $import_data = [];
 if (file_exists($import_data_file)) {
     $json = file_get_contents($import_data_file);
