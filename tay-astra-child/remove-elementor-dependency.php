@@ -1,8 +1,151 @@
 <?php
 /**
- * Import data without Elementor
- * This file provides alternative solutions to replace Elementor blocks with custom theme solutions
+ * Улучшенная оптимизация загрузки ресурсов Elementor
+ * 
+ * Этот файл отвечает за:
+ * - Условную загрузку CSS/JS Elementor только на страницах, где они необходимы
+ * - Оптимизацию загрузки jQuery для повышения производительности
+ * - Управление зависимостями Elementor для улучшения скорости загрузки страниц
  */
+
+/**
+ * Условная загрузка ресурсов Elementor
+ */
+function optimized_elementor_asset_loading() {
+    // Получаем текущий пост
+    global $post;
+    
+    // Если нет поста или мы в админке, выходим
+    if (!$post || is_admin()) {
+        return;
+    }
+    
+    // Проверяем, используется ли Elementor на этой странице
+    if (is_elementor_used_on_page_tay($post->ID)) {
+        // Если используется Elementor, загружаем только необходимые ресурсы
+        add_action('wp_enqueue_scripts', 'load_minimal_elementor_assets', 100);
+    } else {
+        // Если Elementor не используется, отключаем все его ресурсы
+        add_action('wp_enqueue_scripts', 'disable_elementor_assets', 100);
+    }
+}
+add_action('wp', 'optimized_elementor_asset_loading');
+
+/**
+ * Проверяет использование Elementor на странице с улучшенной логикой
+ */
+function is_elementor_used_on_page_tay($post_id) {
+    // Проверяем кэш
+    $cache_key = 'elementor_used_check_' . $post_id;
+    $cached_result = wp_cache_get($cache_key, 'performance');
+    
+    if ($cached_result !== false) {
+        return $cached_result;
+    }
+    
+    $result = false;
+    
+    // Проверяем режим редактирования Elementor
+    if (get_post_meta($post_id, '_elementor_edit_mode', true) === 'builder') {
+        $result = true;
+    }
+    // Проверяем наличие шорткода Elementor в контенте
+    elseif (has_shortcode(get_post_field('post_content', $post_id), 'elementor-template') || 
+            has_shortcode(get_post_field('post_content', $post_id), 'elementor') ||
+            strpos(get_post_field('post_content', $post_id), '[elementor') !== false) {
+        $result = true;
+    }
+    // Проверяем шаблон страницы
+    elseif (get_page_template_slug($post_id) && strpos(get_page_template_slug($post_id), 'elementor') !== false) {
+        $result = true;
+    }
+    // Проверяем Elementor шаблоны, которые могут быть использованы
+    elseif (class_exists('\\Elementor\\Plugin')) {
+        $document = \Elementor\Plugin::$instance->documents->get($post_id);
+        if ($document && $document->is_built_with_elementor()) {
+            $result = true;
+        }
+    }
+    
+    // Кэшируем результат
+    wp_cache_set($cache_key, $result, 'performance', 900); // 15 минут
+    
+    return $result;
+}
+
+/**
+ * Загрузка минимально необходимых ресурсов Elementor
+ */
+function load_minimal_elementor_assets() {
+    // Оставляем только критические стили Elementor
+    wp_dequeue_style('elementor-frontend');
+    wp_dequeue_script('elementor-frontend');
+    
+    // Загружаем только базовые стили, если они нужны
+    if (apply_filters('tay_load_basic_elementor_styles', true)) {
+        // Получаем URL базового CSS Elementor
+        $elementor_css = site_url('/wp-content/plugins/elementor/assets/css/frontend.min.css');
+        
+        // Подключаем с асинхронной загрузкой
+        wp_enqueue_style(
+            'elementor-frontend-minimal',
+            $elementor_css,
+            [],
+            ELEMENTOR_VERSION
+        );
+        
+        // Делаем стили асинхронными
+        wp_style_add_data('elementor-frontend-minimal', 'after', 'media="print" onload="this.media=\'all\'"');
+    }
+}
+
+/**
+ * Отключение всех ресурсов Elementor
+ */
+function disable_elementor_assets() {
+    // Отключаем все CSS Elementor
+    wp_dequeue_style('elementor-frontend');
+    wp_dequeue_style('elementor-global');
+    wp_dequeue_style('elementor-post-' . get_the_ID());
+    
+    // Отключаем все JS Elementor
+    wp_dequeue_script('elementor-frontend');
+    wp_dequeue_script('elementor-waypoints');
+    wp_dequeue_script('share-link');
+    wp_dequeue_script('swipe');
+}
+
+/**
+ * Оптимизация jQuery для страниц без Elementor
+ */
+function optimized_jquery_for_non_elementor_pages() {
+    global $post;
+    
+    if (!$post || is_admin() || is_elementor_used_on_page_tay($post->ID)) {
+        return;
+    }
+    
+    // Для страниц без Elementor можем использовать отложенную загрузку jQuery
+    add_filter('script_loader_tag', function($tag, $handle) {
+        if ('jquery-core' === $handle || 'jquery' === $handle) {
+            if (!wp_script_is('jquery', 'registered')) {
+                return str_replace(' src', ' defer src', $tag);
+            }
+        }
+        return $tag;
+    }, 10, 2);
+}
+add_action('wp_enqueue_scripts', 'optimized_jquery_for_non_elementor_pages', 99);
+
+/**
+ * Улучшенная система кэширования для определения использования Elementor
+ */
+function clear_elementor_usage_cache_tay($post_id) {
+    wp_cache_delete('elementor_used_check_' . $post_id, 'performance');
+    wp_cache_delete('elementor_used_' . $post_id, 'performance');
+}
+add_action('save_post', 'clear_elementor_usage_cache_tay');
+add_action('elementor/editor/after_save', 'clear_elementor_usage_cache_tay');
 
 // Remove unnecessary blocks and replace with custom solutions
 function remove_unnecessary_blocks_and_add_custom_solutions() {

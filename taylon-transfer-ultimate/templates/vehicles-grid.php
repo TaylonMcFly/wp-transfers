@@ -65,20 +65,25 @@
                 
                 <div class="ttu-form-group">
                     <label for="booking-type-modal" data-i18n="transfer_type"><?php _e('Transfer Type', 'taylon-transfer-ultimate'); ?></label>
-                    <select id="booking-type-modal" name="booking_type" class="ttu-select" required>
-                        <option value="airport" data-i18n="airport_transfer"><?php _e('Airport Transfer', 'taylon-transfer-ultimate'); ?></option>
-                        <option value="long-distance" data-i18n="long_distance"><?php _e('Long Distance', 'taylon-transfer-ultimate'); ?></option>
-                    </select>
+                    <div class="ttu-select-wrapper">
+                        <select id="booking-type-modal" name="booking_type" class="ttu-select" required>
+                            <option value="airport" data-i18n="airport_transfer"><?php _e('Airport Transfer', 'taylon-transfer-ultimate'); ?></option>
+                            <option value="long-distance" data-i18n="long_distance"><?php _e('Long Distance', 'taylon-transfer-ultimate'); ?></option>
+                        </select>
+                        <div class="ttu-select-arrow">▼</div>
+                    </div>
                 </div>
 
                 <div class="ttu-form-row">
                     <div class="ttu-form-group">
                         <label for="pickup-location-modal" data-i18n="pickup_location"><?php _e('Pickup Location', 'taylon-transfer-ultimate'); ?></label>
                         <input type="text" id="pickup-location-modal" name="pickup_location" placeholder="<?php _e('Enter pickup location', 'taylon-transfer-ultimate'); ?>" required>
+                        <div class="ttu-input-icon">📍</div>
                     </div>
                     <div class="ttu-form-group">
                         <label for="dropoff-location-modal" data-i18n="dropoff_location"><?php _e('Dropoff Location', 'taylon-transfer-ultimate'); ?></label>
                         <input type="text" id="dropoff-location-modal" name="dropoff_location" placeholder="<?php _e('Enter drop-off location', 'taylon-transfer-ultimate'); ?>" required>
+                        <div class="ttu-input-icon">🏁</div>
                     </div>
                 </div>
 
@@ -179,6 +184,124 @@
 </div>
 
 <style>
+.ttu-vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 30px;
+    margin: 40px 0;
+}
+
+.ttu-vehicle-card {
+    border: 1px solid var(--gray);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    background: #fff;
+}
+
+.ttu-vehicle-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.ttu-vehicle-image {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-light);
+}
+
+.ttu-vehicle-image img {
+    max-width: 100%;
+    max-height: 170px;
+    object-fit: contain;
+}
+
+.ttu-vehicle-details {
+    padding: 25px;
+}
+
+.ttu-vehicle-name {
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    color: var(--primary-dark);
+}
+
+.ttu-vehicle-pricing {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.ttu-vehicle-specs {
+    list-style: none;
+    margin-bottom: 20px;
+}
+
+.ttu-vehicle-specs li {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.ttu-vehicle-specs li:last-child {
+    border-bottom: none;
+}
+
+.ttu-vehicle-specs li::before {
+    content: "•";
+    color: var(--primary-color);
+    font-weight: bold;
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+    font-size: 20px;
+}
+
+.ttu-btn {
+    display: inline-block;
+    padding: 15px 25px;
+    background: var(--primary-color);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    width: 100%;
+    text-align: center;
+}
+
+.ttu-btn:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+}
+
+.ttu-btn:active {
+    transform: translateY(0);
+}
+
+.ttu-btn-primary {
+    background: linear-gradient(135deg, #3498db, #2c3e50);
+    color: white;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+}
+
+.ttu-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+}
+
+/* Modal styles */
 .ttu-modal {
     display: none;
     position: fixed;
@@ -187,7 +310,7 @@
     top: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0,0,0,0.5);
+    background-color: rgba(0,0,0,0.6);
 }
 
 .ttu-modal-content {
@@ -195,7 +318,7 @@
     margin: 2% auto;
     padding: 0;
     border: none;
-    border-radius: 12px;
+    border-radius: 16px;
     width: 90%;
     max-width: 700px;
     position: relative;
@@ -215,22 +338,31 @@
     font-size: 28px;
     font-weight: bold;
     position: absolute;
-    right: 15px;
-    top: 10px;
+    right: 20px;
+    top: 15px;
     cursor: pointer;
     z-index: 10000;
+    background: #fff;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
 }
 
 .ttu-modal-close:hover,
 .ttu-modal-close:focus {
     color: #000;
+    transform: scale(1.1);
 }
 
 .ttu-modal-header {
     background: linear-gradient(135deg, #3498db, #2c3e50);
     color: white;
     padding: 25px 30px;
-    border-radius: 12px 12px 0 0;
+    border-radius: 16px 16px 0 0;
 }
 
 .ttu-modal-header h2 {
@@ -248,10 +380,23 @@
     padding: 30px;
 }
 
+.ttu-form-group {
+    position: relative;
+    margin-bottom: 25px;
+}
+
+.ttu-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 15px;
+}
+
 .ttu-form-row {
     display: flex;
-    gap: 20px;
-    margin-bottom: 20px;
+    gap: 25px;
+    margin-bottom: 25px;
 }
 
 .ttu-form-row .ttu-form-group {
@@ -259,15 +404,89 @@
     margin-bottom: 0;
 }
 
+.ttu-select-wrapper {
+    position: relative;
+    display: block;
+}
+
+.ttu-select {
+    width: 100%;
+    padding: 14px 45px 14px 15px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
+    background: #f8f9fa;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    outline: none;
+}
+
+.ttu-select:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.ttu-select-arrow {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #7f8c8d;
+    font-size: 12px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
+input[type="number"] {
+    width: 100%;
+    padding: 14px 15px 14px 45px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
+    background: #f8f9fa;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+input[type="number"]:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+.ttu-input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #7f8c8d;
+    font-size: 16px;
+}
+
 .ttu-textarea {
     width: 100%;
-    padding: 12px 15px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
+    padding: 14px 15px;
+    border: 2px solid #e1e5e9;
+    border-radius: 10px;
     font-size: 16px;
     font-family: inherit;
     transition: all 0.3s ease;
     resize: vertical;
+    background: #f8f9fa;
 }
 
 .ttu-textarea:focus {
@@ -276,15 +495,61 @@
     box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
 }
 
+.ttu-quote-result {
+    border-radius: 12px;
+    background: #f8f9fa;
+    margin: 25px 0;
+    padding: 25px;
+    border: 1px solid #e9ecef;
+}
+
+.ttu-quote-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px dashed #e9ecef;
+}
+
+.ttu-quote-item:last-child {
+    border-bottom: none;
+}
+
+.ttu-quote-label {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.ttu-quote-value {
+    font-weight: 500;
+    color: #3498db;
+}
+
+.ttu-price-container {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px solid #e9ecef;
+}
+
+.ttu-quote-price {
+    font-size: 26px;
+    font-weight: 700;
+    color: #27ae60;
+}
+
 @media (max-width: 768px) {
-    .ttu-form-row {
-        flex-direction: column;
-        gap: 15px;
+    .ttu-vehicle-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
     }
     
     .ttu-modal-content {
         width: 95%;
         margin: 5% auto;
+    }
+    
+    .ttu-form-row {
+        flex-direction: column;
+        gap: 15px;
     }
     
     .ttu-booking-form-container {
@@ -293,6 +558,32 @@
     
     .ttu-modal-header {
         padding: 20px;
+    }
+    
+    .ttu-modal-header h2 {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ttu-vehicle-grid {
+        gap: 20px;
+    }
+    
+    .ttu-vehicle-card {
+        margin: 0 10px;
+    }
+    
+    .ttu-vehicle-details {
+        padding: 20px;
+    }
+    
+    .ttu-modal-close {
+        right: 15px;
+        top: 10px;
+        font-size: 24px;
+        width: 35px;
+        height: 35px;
     }
 }
 </style>

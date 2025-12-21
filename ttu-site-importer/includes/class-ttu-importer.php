@@ -30,67 +30,28 @@ class TTU_Importer {
             'pages_services'=> 'Services',
             'pages_hubs'    => 'Hubs',
             'pages_districts'=> 'Districts',
-            'routes'        => 'Routes'
         );
 
+        // Process main sections
         foreach ( $sections as $key => $menu_name ) {
             if ( empty( $this->json_data['site'][ $key ] ) ) {
                 continue;
             }
-            if ( $key === 'routes' ) {
-                foreach ( $this->json_data['site']['routes'] as $group => $items ) {
-                    // Determine if this route group should have a parent page
-                    // For better control over page hierarchy
-                    $this->create_page_batch( $items, $group, $this->should_create_parent_for_group( $group ) );
-                }
-            } else {
-                $this->create_page_batch( $this->json_data['site'][ $key ], $key, false );
+            $this->create_page_batch( $this->json_data['site'][ $key ], $key, false );
+        }
+        
+        // Process routes - handle both within_germany and international
+        if ( ! empty( $this->json_data['site']['routes'] ) ) {
+            foreach ( $this->json_data['site']['routes'] as $group => $items ) {
+                $this->create_page_batch( $items, 'routes_' . $group, false );
             }
         }
     }
     
-    /**
-     * Determines whether a parent page should be created for a specific group
-     * This allows fine control over page hierarchy
-     */
-    private function should_create_parent_for_group( $group_slug ) {
-        // Define which groups should have parent pages
-        // Return false to avoid creating parent pages that cause incorrect nesting
-        $groups_with_parents = array( 
-            'within_germany', 
-            'international' 
-            // Add more groups here if they need parent pages
-        );
-        
-        // For now, we'll return false to prevent automatic parent creation
-        // This avoids the issue of unnecessary parent-child relationships
-        return in_array( $group_slug, $groups_with_parents );
-    }
 
-    private function create_page_batch( array $pages, $group_slug, $create_parent = true ) {
+
+    private function create_page_batch( array $pages, $group_slug, $create_parent = false ) {
         $parent_id = 0;
-
-        // Only create parent pages for route groups if needed and explicitly allowed
-        if ( $create_parent && in_array( $group_slug, array( 'within_germany', 'international' ) ) ) {
-            $parent_slug = "routes-{$group_slug}";
-            
-            // Check if we actually want to create a parent page for this group
-            // For now, we'll skip creating parent pages to avoid unnecessary nesting
-            // If you do need parent pages, ensure they don't conflict with existing ones
-            
-            // Optional: Create parent pages only if they don't exist and aren't duplicates
-            $existing_parent = get_page_by_path( $parent_slug, OBJECT, 'page' );
-            if ( !$existing_parent ) {
-                // Only create parent if it doesn't already exist
-                $parent_id = $this->maybe_create_page( array(
-                    'post_title'   => ucfirst( str_replace( '_', ' ', $group_slug ) ),
-                    'post_name'    => $parent_slug,
-                    'post_content' => '',
-                    'post_status'  => 'publish',
-                    'post_type'    => 'page',
-                ) );
-            }
-        }
 
         // Process pages while checking for duplicates
         $processed_slugs = array();
@@ -172,9 +133,11 @@ class TTU_Importer {
         $content .= "<p data-i18n='intro_text_{$slug}'>" . __( 'Добро пожаловать на страницу ', 'ttu-site-importer' ) . $h1_title . __( '. Узнайте больше о наших услугах трансфера и наслаждайтесь комфортной поездкой.', 'ttu-site-importer' ) . "</p>\n";
         $content .= "</div>\n\n";
 
+        // Определяем, является ли страница страницей трансфера
+        $is_transfer_page = (strpos($slug, 'transfer') !== false || strpos($slug, 'route') !== false || strpos($slug, 'district') !== false);
+        
         // Вставляем подходящий шорткод в зависимости от типа страницы
-        if (strpos($slug, 'areas-covered') !== false || strpos($slug, 'districts') !== false || strpos($slug, 'berlin') !== false) {
-        } elseif (strpos($slug, 'book') !== false || strpos($slug, 'transfer') !== false) {
+        if ($is_transfer_page) {
             // Для страниц трансфера - форма бронирования
             $content .= "<!-- Форма бронирования -->\n";
             $content .= "[ttu_book_online]\n\n";
@@ -187,7 +150,7 @@ class TTU_Importer {
         }
 
         // Показываем информационные блоки только для основных страниц, а не для специфических маршрутов
-        if (strpos($slug, 'transfer') === false && strpos($slug, 'route') === false && strpos($slug, 'district') === false) {
+        if (!$is_transfer_page) {
             $content .= "<div class='ttu-info-sections'>\n";
             $content .= "  <div class='ttu-info-block ttu-animate'>\n";
             $content .= "    <h3 data-i18n='benefits_title'>" . __( 'Почему выбирают нас', 'ttu-site-importer' ) . "</h3>\n";
@@ -205,14 +168,14 @@ class TTU_Importer {
         }
 
         // Показываем блоки только для основных страниц, а не для всех
-        if (strpos($slug, 'transfer') === false && strpos($slug, 'route') === false && strpos($slug, 'district') === false) {
+        if (!$is_transfer_page) {
             $content .= "[ttu_testimonials_block]\n\n";
             $content .= "[ttu_faq_block]\n\n";
             $content .= "[ttu_vehicles_grid]\n\n";
         }
 
         // Показываем CTA только на основных страницах и убираем лишние символы
-        if (strpos($slug, 'transfer') === false && strpos($slug, 'route') === false && strpos($slug, 'district') === false) {
+        if (!$is_transfer_page) {
             $content .= "<!-- Призыв к действию (Book Now) -->\n";
             $content .= "<div class='ttu-cta-section' style='background: #f4f4f4; padding: 40px; text-align: center; margin-top: 20px;'>\n";
             $content .= "  <h2 style='font-size: 24px; margin-bottom: 20px;' data-i18n='cta_section_title'>" . __( 'Готовы забронировать поездку?', 'ttu-site-importer' ) . "</h2>\n";

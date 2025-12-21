@@ -1,14 +1,12 @@
 ```
-# Build artifacts
-assets/css/*.min.css
-assets/css/maps/
-assets/js/*.min.js
-*.map
+# Dependencies
+node_modules/
 
-# Cache directories
-.sass-cache/
-.npm/
-.yarn/
+# Build artifacts
+dist/
+build/
+*.min.js
+*.min.css
 
 # Logs
 *.log
@@ -16,12 +14,17 @@ assets/js/*.min.js
 # Environment
 .env
 .env.local
-.env.*
+*.env.*
 
-# Editor files
+# Editors
 .vscode/
 .idea/
-*.swp
-*.swo
-*~
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.backup
 ```
