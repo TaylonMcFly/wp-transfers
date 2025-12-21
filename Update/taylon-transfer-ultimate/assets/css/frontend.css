@@ -1,0 +1,410 @@
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --primary-color: #3498db;
+    --primary-dark: #2c3e50;
+    --success-color: #27ae60;
+    --gray-light: #f8f9fa;
+    --gray: #e9ecef;
+    --gray-dark: #7f8c8d;
+    --container-max-width: 1200px;
+}
+
+.ttu-container {
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    padding: 0 20px;
+    width: 100%;
+}
+
+.ttu-notice {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.ttu-notice--success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.ttu-notice--error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.ttu-vehicle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 25px;
+    margin: 40px 0;
+    width: 100%;
+}
+
+.ttu-vehicle-card {
+    border: 1px solid var(--gray);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.ttu-vehicle-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+}
+
+.ttu-vehicle-image {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gray-light);
+}
+
+.ttu-vehicle-image img {
+    max-width: 100%;
+    max-height: 170px;
+    object-fit: contain;
+}
+
+.ttu-vehicle-details {
+    padding: 25px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.ttu-vehicle-name {
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+    color: var(--primary-dark);
+}
+
+.ttu-vehicle-pricing {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.ttu-vehicle-specs {
+    list-style: none;
+    margin-bottom: 20px;
+    flex: 1;
+}
+
+.ttu-vehicle-specs li {
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-light);
+}
+
+.ttu-vehicle-specs li:last-child {
+    border-bottom: none;
+}
+
+.ttu-vehicle-specs li::before {
+    content: "•";
+    color: var(--primary-color);
+    font-weight: bold;
+    display: inline-block;
+    width: 1em;
+    margin-left: -1em;
+    font-size: 20px;
+}
+
+.ttu-btn {
+    display: inline-block;
+    padding: 12px 25px;
+    background: var(--primary-color);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    text-align: center;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.ttu-btn:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.25);
+}
+
+.ttu-btn:active {
+    transform: translateY(0);
+}
+
+.ttu-btn-secondary {
+    background: #fff;
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+}
+
+.ttu-btn-secondary:hover {
+    background: var(--gray-light);
+}
+
+.ttu-quote-tab {
+    padding: 12px 20px;
+    background: var(--gray-light);
+    border: 1px solid var(--gray);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    margin-right: 8px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.ttu-quote-tab.active {
+    background: #fff;
+    border-bottom: 3px solid var(--primary-color);
+    font-weight: 600;
+}
+
+.ttu-quote-tab:hover {
+    background: #fff;
+}
+
+.ttu-quote-tab-pane {
+    display: none;
+}
+
+.ttu-quote-tab-pane.active {
+    display: block;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .ttu-container {
+        padding: 0 15px;
+    }
+    
+    .ttu-form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .ttu-vehicle-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .ttu-quote-tab {
+        margin-right: 0;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        border-bottom: 1px solid var(--gray);
+    }
+    
+    .ttu-vehicle-details {
+        padding: 20px;
+    }
+    
+    .ttu-vehicle-name {
+        font-size: 1.2rem;
+    }
+    
+    .ttu-btn {
+        padding: 14px 20px;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ttu-container {
+        padding: 0 10px;
+    }
+    
+    .ttu-vehicle-grid {
+        margin: 25px 0;
+        gap: 15px;
+    }
+    
+    .ttu-vehicle-card {
+        margin: 0 5px;
+    }
+    
+    .ttu-vehicle-details {
+        padding: 18px;
+    }
+    
+    .ttu-vehicle-name {
+        font-size: 1.1rem;
+    }
+    
+    .ttu-vehicle-image {
+        height: 180px;
+    }
+    
+    .ttu-btn {
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+}
+
+/* Оптимизации производительности */
+.ttu-vehicle-card {
+    will-change: transform;
+}
+
+.ttu-vehicle-card:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+}
+
+/* Улучшенные стили для форм */
+.ttu-form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.ttu-form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+.ttu-form-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="date"],
+input[type="time"],
+select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--gray);
+    border-radius: 8px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: #fff;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+/* Стили для модальных окон */
+.ttu-modal {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.ttu-modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 700px;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalFadeIn 0.3s ease;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.ttu-modal-close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    cursor: pointer;
+    z-index: 10001;
+}
+
+.ttu-modal-close:hover,
+.ttu-modal-close:focus {
+    color: #000;
+}
+
+/* Стили для результатов расчета */
+.ttu-quote-result {
+    border-radius: 10px;
+    background: var(--gray-light);
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid var(--gray);
+}
+
+.ttu-quote-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--gray);
+}
+
+.ttu-quote-item:last-child {
+    border-bottom: none;
+}
+
+.ttu-quote-label {
+    font-weight: 600;
+    color: var(--primary-dark);
+}
+
+.ttu-quote-value {
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+.ttu-price-container {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px solid var(--gray);
+}
+
+.ttu-quote-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--success-color);
+}
