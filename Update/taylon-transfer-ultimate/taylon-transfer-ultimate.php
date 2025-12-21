@@ -456,6 +456,74 @@ class Taylon_Transfer_Ultimate {
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce' => $booking_nonce
         ]);
+        
+        // Добавляем глобальную функцию для открытия модального окна бронирования
+        wp_add_inline_script('ttu-main-scripts', '
+            // Добавляем функцию открытия модального окна бронирования
+            window.openBookingModal = function() {
+                // Открываем модальное окно с формой бронирования
+                // Проверяем наличие и открытие модального окна, если используется jQuery UI Dialog
+                if (typeof jQuery !== "undefined" && jQuery("#booking-form-modal").length) {
+                    jQuery("#booking-form-modal").dialog("open");
+                } 
+                // Или если используется собственная модальная система
+                else if (document.getElementById("booking-modal")) {
+                    document.getElementById("booking-modal").style.display = "block";
+                }
+                // Или открываем всплывающее окно с формой
+                else {
+                    // Создаем и открываем модальное окно динамически
+                    var modal = document.createElement("div");
+                    modal.id = "booking-modal";
+                    modal.style.display = "block";
+                    modal.style.position = "fixed";
+                    modal.style.zIndex = "9999";
+                    modal.style.left = "0";
+                    modal.style.top = "0";
+                    modal.style.width = "100%";
+                    modal.style.height = "100%";
+                    modal.style.overflow = "auto";
+                    modal.style.backgroundColor = "rgba(0,0,0,0.4)";
+                    
+                    var modalContent = document.createElement("div");
+                    modalContent.style.backgroundColor = "#fefefe";
+                    modalContent.style.margin = "5% auto";
+                    modalContent.style.padding = "20px";
+                    modalContent.style.border = "1px solid #888";
+                    modalContent.style.width = "80%";
+                    modalContent.style.maxWidth = "800px";
+                    modalContent.style.borderRadius = "8px";
+                    modalContent.style.position = "relative";
+                    
+                    var closeBtn = document.createElement("span");
+                    closeBtn.innerHTML = "&times;";
+                    closeBtn.style.color = "#aaa";
+                    closeBtn.style.float = "right";
+                    closeBtn.style.fontSize = "28px";
+                    closeBtn.style.fontWeight = "bold";
+                    closeBtn.style.cursor = "pointer";
+                    closeBtn.onclick = function() {
+                        modal.style.display = "none";
+                    };
+                    
+                    modalContent.appendChild(closeBtn);
+                    
+                    // Загружаем форму бронирования через AJAX
+                    var xhr = new XMLHttpRequest();
+                    xhr.open("POST", ttuData.ajax_url, true);
+                    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                    xhr.onreadystatechange = function() {
+                        if (xhr.readyState === 4 && xhr.status === 200) {
+                            modalContent.innerHTML += xhr.responseText;
+                        }
+                    };
+                    xhr.send("action=ttu_load_booking_form&nonce=" + ttuData.nonce);
+                    
+                    modal.appendChild(modalContent);
+                    document.body.appendChild(modal);
+                }
+            };
+        ');
     }
     
     public static function enqueue_admin_scripts($hook) {
