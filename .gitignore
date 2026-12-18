@@ -2,29 +2,23 @@
 # Dependencies
 node_modules/
 
-# Build artifacts
-dist/
-build/
-*.min.js
-*.min.css
-
-# Logs
-*.log
-
 # Environment
 .env
 .env.local
-*.env.*
+.env.*
 
 # Editors
 .vscode/
 .idea/
 
-# OS generated files
-.DS_Store
-Thumbs.db
+# Logs and temp files
+*.log
+*.tmp
+*.swp
 
-# Backup files
-*.bak
-*.backup
+# Build artifacts
+dist/
+build/
+*.o
+*.obj
 ```

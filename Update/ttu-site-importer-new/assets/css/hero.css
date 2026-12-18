@@ -1,0 +1,82 @@
+.ttu-hero-section {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    color: white;
+    text-align: center;
+    padding: 100px 20px;
+    margin-bottom: 60px;
+}
+
+.ttu-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+.ttu-hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.ttu-hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.ttu-hero-subtitle {
+    font-size: 1.5rem;
+    margin-bottom: 40px;
+    opacity: 0.9;
+}
+
+.ttu-hero-btn {
+    background-color: #ffc107;
+    color: #212529;
+    border: none;
+    padding: 16px 40px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.ttu-hero-btn:hover {
+    background-color: #e0a800;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 768px) {
+    .ttu-hero-section {
+        padding: 70px 15px;
+    }
+    .ttu-hero-title {
+        font-size: 2.5rem;
+    }
+    .ttu-hero-subtitle {
+        font-size: 1.2rem;
+    }
+    .ttu-hero-btn {
+        padding: 14px 30px;
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .ttu-hero-section {
+        padding: 50px 10px;
+    }
+    .ttu-hero-title {
+        font-size: 2rem;
+    }
+    .ttu-hero-subtitle {
+        font-size: 1rem;
+    }
+    .ttu-hero-btn {
+        padding: 12px 25px;
+        font-size: 1rem;
+    }
+}

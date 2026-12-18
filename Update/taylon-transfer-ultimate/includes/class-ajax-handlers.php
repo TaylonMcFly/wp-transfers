@@ -11,6 +11,8 @@ class TTU_Ajax_Handlers {
         add_action('wp_ajax_nopriv_ttu_submit_booking', [$this, 'submit_booking']);
         add_action('wp_ajax_ttu_submit_contact', [$this, 'submit_contact']);
         add_action('wp_ajax_nopriv_ttu_submit_contact', [$this, 'submit_contact']);
+        add_action('wp_ajax_ttu_load_booking_form', [$this, 'load_booking_form']);
+        add_action('wp_ajax_nopriv_ttu_load_booking_form', [$this, 'load_booking_form']);
     }
     
     /**
@@ -59,5 +61,16 @@ class TTU_Ajax_Handlers {
         // Перенаправляем на метод из системы бронирования
         $booking_system = Taylon_Transfer_Ultimate::get_instance('booking_system');
         $booking_system->submit_booking();
+    }
+    
+    /**
+     * Обработчик загрузки формы бронирования
+     */
+    public function load_booking_form() {
+        check_ajax_referer('ttu_ajax_nonce', 'nonce');
+        
+        // Получаем шорткод формы бронирования и возвращаем его содержимое
+        $form_content = do_shortcode('[ttu_booking_form]');
+        wp_send_json_success($form_content);
     }
 }
