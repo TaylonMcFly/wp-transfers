@@ -1,39 +1,6 @@
 ```
-# WordPress specific
-.htaccess
-wp-config.php
-wp-content/uploads/
-*.sql
-
-# Dependencies
-node_modules/
-vendor/
-
 # Build artifacts
-dist/
-build/
-*.min.js
-*.min.css
-
-# Logs
-*.log
-
-# Environment
-.env
-.env.local
-*.env.*
-
-# Editors
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Cache
-.cache/
-*.cache
+tay-astra-child/assets/css/consolidated-design.css
+tay-astra-child/assets/css/responsive-overrides.css
+tay-astra-child/assets/js/responsive-design.js
 ```
