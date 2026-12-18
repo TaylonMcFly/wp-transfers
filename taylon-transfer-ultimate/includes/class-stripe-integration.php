@@ -8,8 +8,6 @@ class TTU_Stripe_Integration {
         add_action('init', [$this, 'init_stripe']);
         add_action('admin_init', [$this, 'register_stripe_settings']);
         add_action('admin_menu', [$this, 'add_stripe_settings_page']);
-        add_action('wp_ajax_ttu_create_stripe_session', [$this, 'create_stripe_session']);
-        add_action('wp_ajax_nopriv_ttu_create_stripe_session', [$this, 'create_stripe_session']);
         add_action('wp_ajax_ttu_stripe_webhook', [$this, 'handle_stripe_webhook']);
         add_action('wp_ajax_nopriv_ttu_stripe_webhook', [$this, 'handle_stripe_webhook']);
     }
@@ -165,80 +163,6 @@ class TTU_Stripe_Integration {
     }
     
     /**
-     * Создание Stripe Checkout сессии
-     */
-    public function create_stripe_session() {
-        check_ajax_referer('ttu_ajax_nonce', 'nonce');
-        
-        if (!$this->is_stripe_enabled()) {
-            wp_send_json_error(__('Stripe is not enabled', 'taylon-transfer-ultimate'));
-        }
-        
-        // Получаем данные бронирования
-        $booking_id = intval($_POST['booking_id'] ?? 0);
-        $amount = floatval($_POST['amount'] ?? 0);
-        $currency = sanitize_text_field($_POST['currency'] ?? 'eur');
-        $customer_email = sanitize_email($_POST['customer_email'] ?? '');
-        $booking_description = sanitize_text_field($_POST['description'] ?? __('Transfer Booking', 'taylon-transfer-ultimate'));
-        
-        if (empty($booking_id) || $amount <= 0 || empty($customer_email)) {
-            wp_send_json_error(__('Invalid booking data', 'taylon-transfer-ultimate'));
-        }
-        
-        try {
-            \Stripe\Stripe::setApiKey($this->get_stripe_secret_key());
-            
-            // Получаем информацию о бронировании из базы
-            global $wpdb;
-            $booking_table = $wpdb->prefix . 'ttu_bookings';
-            $booking = $wpdb->get_row($wpdb->prepare("SELECT * FROM $booking_table WHERE id = %d", $booking_id));
-            
-            if (!$booking) {
-                wp_send_json_error(__('Booking not found', 'taylon-transfer-ultimate'));
-            }
-            
-            // Создаем сессию Stripe Checkout
-            $session = \Stripe\Checkout\Session::create([
-                'payment_method_types' => ['card'],
-                'line_items' => [[
-                    'price_data' => [
-                        'currency' => $currency,
-                        'product_data' => [
-                            'name' => $booking_description,
-                            'description' => sprintf(
-                                __('Transfer from %s to %s', 'taylon-transfer-ultimate'),
-                                $booking->pickup_location,
-                                $booking->dropoff_location
-                            ),
-                        ],
-                        'unit_amount' => $amount * 100, // Stripe использует копейки
-                    ],
-                    'quantity' => 1,
-                ]],
-                'mode' => 'payment',
-                'success_url' => home_url('/booking-success?booking_id=' . $booking_id . '&session_id={CHECKOUT_SESSION_ID}'),
-                'cancel_url' => home_url('/booking-cancelled?booking_id=' . $booking_id),
-                'customer_email' => $customer_email,
-                'metadata' => [
-                    'booking_id' => $booking_id,
-                    'booking_reference' => $booking->booking_reference,
-                    'customer_name' => $booking->first_name . ' ' . $booking->last_name,
-                    'customer_email' => $customer_email,
-                ],
-            ]);
-            
-            wp_send_json_success([
-                'session_id' => $session->id,
-                'checkout_url' => $session->url,
-            ]);
-            
-        } catch (\Exception $e) {
-            error_log('Stripe error: ' . $e->getMessage());
-            wp_send_json_error(__('Payment processing failed: ', 'taylon-transfer-ultimate') . $e->getMessage());
-        }
-    }
-    
-    /**
      * Обработка вебхуков Stripe
      */
     public function handle_stripe_webhook() {
@@ -261,33 +185,10 @@ class TTU_Stripe_Integration {
         }
         
         // Обработка различных событий Stripe
-        switch ($event->type) {
-            case 'checkout.session.completed':
-                $this->handle_checkout_session_completed($event->data->object);
-                break;
-                
-            case 'payment_intent.succeeded':
-                $this->handle_payment_intent_succeeded($event->data->object);
-                break;
-                
-            case 'payment_intent.payment_failed':
-                $this->handle_payment_intent_failed($event->data->object);
-                break;
-                
-            case 'charge.succeeded':
-                $this->handle_charge_succeeded($event->data->object);
-                break;
-                
-            case 'charge.failed':
-                $this->handle_charge_failed($event->data->object);
-                break;
-                
-            default:
-                // Неизвестное событие, логируем
-                error_log('Unhandled Stripe event type: ' . $event->type);
-                break;
+        // Only Checkout has the booking reference and the final charged amount.
+        if ($event->type === 'checkout.session.completed') {
+            $this->handle_checkout_session_completed($event->data->object);
         }
-        
         http_response_code(200);
         exit;
     }
@@ -306,155 +207,31 @@ class TTU_Stripe_Integration {
         global $wpdb;
         $booking_table = $wpdb->prefix . 'ttu_bookings';
         
-        // Обновляем статус бронирования на "оплачено"
-        $result = $wpdb->update(
-            $booking_table,
-            [
-                'status' => 'confirmed',
-                'payment_id' => $session->payment_intent,
-                'payment_status' => 'succeeded',
-                'payment_amount' => $session->amount_total / 100,
-                'payment_currency' => $session->currency,
-                'payment_method' => 'stripe',
-            ],
-            ['id' => $booking_id],
-            ['%s', '%s', '%s', '%f', '%s', '%s'],
-            ['%d']
-        );
-        
-        if ($result !== false) {
-            // Отправляем подтверждение бронирования
+        $reference = $session->metadata->booking_reference ?? '';
+        if (!$reference || $session->payment_status !== 'paid' || $session->currency !== 'eur'
+            || !is_int($session->amount_total) || $session->amount_total < 1) {
+            return;
+        }
+        // Compare and set in one query. Only the first matching event can send mail.
+        $changed = $wpdb->update($booking_table, [
+            'status' => 'confirmed',
+            'payment_status' => 'succeeded',
+            'payment_id' => $session->payment_intent,
+        ], [
+            'id' => $booking_id,
+            'booking_reference' => $reference,
+            'status' => 'pending_payment',
+            'payment_method' => 'stripe',
+            'payment_currency' => 'eur',
+            'payment_amount' => number_format($session->amount_total / 100, 2, '.', ''),
+        ]);
+        if ($changed === false) wp_die('Retry later', '', ['response' => 503]);
+        if ($changed === 1) {
             $booking = $wpdb->get_row($wpdb->prepare("SELECT * FROM $booking_table WHERE id = %d", $booking_id));
-            if ($booking) {
-                $this->send_booking_confirmation($booking);
-            }
+            if ($booking) $this->send_booking_confirmation($booking);
         }
     }
-    
-    /**
-     * Обработка успешного платежа
-     */
-    private function handle_payment_intent_succeeded($payment_intent) {
-        $booking_id = $payment_intent->metadata->booking_id ?? null;
-        
-        if (!$booking_id) {
-            error_log('Stripe webhook: No booking_id in payment intent metadata');
-            return;
-        }
-        
-        global $wpdb;
-        $booking_table = $wpdb->prefix . 'ttu_bookings';
-        
-        $result = $wpdb->update(
-            $booking_table,
-            [
-                'status' => 'confirmed',
-                'payment_id' => $payment_intent->id,
-                'payment_status' => 'succeeded',
-                'payment_amount' => $payment_intent->amount / 100,
-                'payment_currency' => $payment_intent->currency,
-                'payment_method' => 'stripe',
-            ],
-            ['id' => $booking_id],
-            ['%s', '%s', '%s', '%f', '%s', '%s'],
-            ['%d']
-        );
-        
-        if ($result !== false) {
-            $booking = $wpdb->get_row($wpdb->prepare("SELECT * FROM $booking_table WHERE id = %d", $booking_id));
-            if ($booking) {
-                $this->send_booking_confirmation($booking);
-            }
-        }
-    }
-    
-    /**
-     * Обработка неудачного платежа
-     */
-    private function handle_payment_intent_failed($payment_intent) {
-        $booking_id = $payment_intent->metadata->booking_id ?? null;
-        
-        if (!$booking_id) {
-            error_log('Stripe webhook: No booking_id in failed payment intent metadata');
-            return;
-        }
-        
-        global $wpdb;
-        $booking_table = $wpdb->prefix . 'ttu_bookings';
-        
-        $result = $wpdb->update(
-            $booking_table,
-            [
-                'status' => 'payment_failed',
-                'payment_id' => $payment_intent->id,
-                'payment_status' => 'failed',
-            ],
-            ['id' => $booking_id],
-            ['%s', '%s', '%s'],
-            ['%d']
-        );
-        
-        if ($result !== false) {
-            $booking = $wpdb->get_row($wpdb->prepare("SELECT * FROM $booking_table WHERE id = %d", $booking_id));
-            if ($booking) {
-                $this->send_payment_failed_notification($booking);
-            }
-        }
-    }
-    
-    /**
-     * Обработка успешного чарджа
-     */
-    private function handle_charge_succeeded($charge) {
-        $booking_id = $charge->metadata->booking_id ?? null;
-        
-        if (!$booking_id) {
-            error_log('Stripe webhook: No booking_id in charge metadata');
-            return;
-        }
-        
-        global $wpdb;
-        $booking_table = $wpdb->prefix . 'ttu_bookings';
-        
-        $wpdb->update(
-            $booking_table,
-            [
-                'payment_status' => 'succeeded',
-                'payment_amount' => $charge->amount / 100,
-                'payment_currency' => $charge->currency,
-            ],
-            ['payment_id' => $charge->payment_intent],
-            ['%s', '%f', '%s'],
-            ['%s']
-        );
-    }
-    
-    /**
-     * Обработка неудачного чарджа
-     */
-    private function handle_charge_failed($charge) {
-        $booking_id = $charge->metadata->booking_id ?? null;
-        
-        if (!$booking_id) {
-            error_log('Stripe webhook: No booking_id in failed charge metadata');
-            return;
-        }
-        
-        global $wpdb;
-        $booking_table = $wpdb->prefix . 'ttu_bookings';
-        
-        $wpdb->update(
-            $booking_table,
-            [
-                'payment_status' => 'failed',
-                'status' => 'payment_failed',
-            ],
-            ['payment_id' => $charge->payment_intent],
-            ['%s', '%s'],
-            ['%s']
-        );
-    }
-    
+
     /**
      * Отправка подтверждения бронирования
      */

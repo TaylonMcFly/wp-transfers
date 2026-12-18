@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: T Transfer 
+ * Plugin Name: WP Transfers
  * Description: Улучшенная система бронирования трансферов для Берлина с поддержкой 5 языков и интеграцией с системой локализации темы
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Taylon McFly
  * Author URI: https://github.com/TaylonMcFly
  * Text Domain: taylon-transfer-ultimate
@@ -15,7 +15,7 @@ if (file_exists(__DIR__ . '/vendor/autoload.php')) {
 defined('ABSPATH') || exit;
 
 // Определение констант
-define('TTU_VERSION', '1.0.0');
+define('TTU_VERSION', '1.1.0');
 define('TTU_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('TTU_PLUGIN_URL', plugin_dir_url(__FILE__));
 
@@ -373,9 +373,7 @@ class Taylon_Transfer_Ultimate {
     }
     
     public static function booking_form_shortcode($atts) {
-        ob_start();
-        include TTU_PLUGIN_DIR . 'templates/booking-form.php';
-        return ob_get_clean();
+        return ttu_render_planner();
     }
     
     public static function quote_form_shortcode($atts) {
@@ -523,12 +521,12 @@ class Taylon_Transfer_Ultimate {
     private static function load_classes() {
         require_once TTU_PLUGIN_DIR . 'includes/class-vehicle-manager.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-booking-system.php';
-        require_once TTU_PLUGIN_DIR . 'includes/class-ajax-handlers.php';
+        require_once TTU_PLUGIN_DIR . 'includes/class-fares.php';
         require_once TTU_PLUGIN_DIR . 'includes/class-stripe-integration.php';
         
         self::get_instance('vehicle_manager');
         self::get_instance('booking_system');
-        self::get_instance('ajax_handlers');
+        require_once TTU_PLUGIN_DIR . 'includes/planner.php';
         self::get_instance('stripe_integration');
     }
     
@@ -536,33 +534,18 @@ class Taylon_Transfer_Ultimate {
      * Обработка страниц бронирования
      */
     public static function handle_booking_pages() {
-        $current_url = $_SERVER['REQUEST_URI'] ?? '';
-        
-        // Обработка страницы бронирования
-        if (strpos($current_url, '/book') !== false || strpos($current_url, 'book') !== false) {
-            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-page.php')) {
-                include TTU_PLUGIN_DIR . 'templates/booking-page.php';
-                exit;
-            }
-        }
-        
-        // Обработка страницы успешного бронирования
-        if (strpos($current_url, '/booking-success') !== false || strpos($current_url, 'booking-success') !== false) {
-            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-success.php')) {
-                include TTU_PLUGIN_DIR . 'templates/booking-success.php';
-                exit;
-            }
-        }
-        
-        // Обработка страницы отмены бронирования
-        if (strpos($current_url, '/booking-cancelled') !== false || strpos($current_url, 'booking-cancelled') !== false) {
-            if (file_exists(TTU_PLUGIN_DIR . 'templates/booking-cancelled.php')) {
-                include TTU_PLUGIN_DIR . 'templates/booking-cancelled.php';
-                exit;
-            }
+        $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+        $pages = ['book' => 'booking-page', 'booking-success' => 'booking-success',
+                  'booking-cancelled' => 'booking-cancelled'];
+        foreach ($pages as $slug => $template) {
+            if ($path !== trim(wp_parse_url(home_url('/' . $slug), PHP_URL_PATH), '/')) continue;
+            status_header(200);
+            nocache_headers();
+            include TTU_PLUGIN_DIR . 'templates/' . $template . '.php';
+            exit;
         }
     }
-    
+
     public static function get_instance($class) {
         static $instances = [];
         

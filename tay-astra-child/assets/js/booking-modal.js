@@ -642,15 +642,11 @@ function loadVehicleOptions() {
         if (data.success && data.data && Array.isArray(data.data)) {
             renderVehicleOptions(data.data, vehicleSelection);
         } else {
-            // If AJAX fails, use mock data as fallback
-            console.warn('Failed to load vehicles from server, using mock data');
-            renderVehicleOptions(getMockVehicles(), vehicleSelection);
+            throw new Error('Invalid fleet response');
         }
     })
-    .catch(error => {
-        console.error('Error loading vehicles:', error);
-        // Use mock data as fallback
-        renderVehicleOptions(getMockVehicles(), vehicleSelection);
+    .catch(() => {
+        vehicleSelection.textContent = 'Vehicles unavailable. Please reopen the form to retry.';
     });
 }
 
@@ -702,20 +698,6 @@ function renderVehicleOptions(vehicles, container) {
 }
 
 /**
- * Get mock vehicle data as fallback
- */
-function getMockVehicles() {
-    return [
-        { id: 'saloon', name: 'Saloon', short_price: 35, long_price: 80, passengers: 4, luggage: 2 },
-        { id: 'executive', name: 'Executive', short_price: 45, long_price: 100, passengers: 4, luggage: 3 },
-        { id: 'estate', name: 'Estate', short_price: 50, long_price: 110, passengers: 4, luggage: 4 },
-        { id: 'mpv', name: 'MPV', short_price: 60, long_price: 130, passengers: 6, luggage: 5 },
-        { id: 'mpv-plus', name: 'MPV Plus', short_price: 70, long_price: 150, passengers: 7, luggage: 6 },
-        { id: 'minibus', name: 'Partner Minibus', short_price: 90, long_price: 200, passengers: 16, luggage: 10 }
-    ];
-}
-
-/**
  * Add event listeners for price calculation
  */
 function addPriceCalculationListeners() {
@@ -739,53 +721,36 @@ function addPriceCalculationListeners() {
 /**
  * Calculate total price based on selections
  */
-function calculateTotalPrice() {
-    const bookingType = document.getElementById('booking-type').value;
-    const selectedVehicle = document.querySelector('input[name="vehicle_type"]:checked');
-    const babySeats = parseInt(document.getElementById('baby-seats').value) || 0;
-    
-    if (!selectedVehicle) {
-        document.getElementById('total-price').textContent = '-';
-        document.getElementById('selected-vehicle-price').textContent = '-';
-        document.getElementById('child-seats-price').textContent = '-';
-        return;
+let quoteRequest;
+async function calculateTotalPrice() {
+    quoteRequest?.abort();
+    const controller = new AbortController();
+    quoteRequest = controller;
+    const form = document.getElementById('booking-form');
+    const values = new FormData(form);
+    const output = document.getElementById('total-price');
+    delete form.dataset.quoted;
+    output.textContent = '…';
+    document.getElementById('selected-vehicle-price').textContent = '—';
+    document.getElementById('child-seats-price').textContent = '—';
+    if (!values.get('vehicle_type')) return;
+    const body = new URLSearchParams({action: 'ttu_calculate_price', nonce: T4A_AJAX.booking_nonce});
+    for (const field of ['booking_type','vehicle_type','baby_seats','passengers','luggage']) {
+        if (values.has(field)) body.set(field, values.get(field));
     }
-    
-    // In a real implementation, this would fetch from server
-    // For now, using mock data based on vehicle selection
-    let vehiclePrice = 0;
-    let childSeatPrice = babySeats * 5; // €5 per child seat
-    
-    // Mock pricing based on vehicle selection
-    switch(selectedVehicle.value) {
-        case 'saloon':
-            vehiclePrice = bookingType === 'airport' ? 35 : 80;
-            break;
-        case 'executive':
-            vehiclePrice = bookingType === 'airport' ? 45 : 100;
-            break;
-        case 'estate':
-            vehiclePrice = bookingType === 'airport' ? 50 : 110;
-            break;
-        case 'mpv':
-            vehiclePrice = bookingType === 'airport' ? 60 : 130;
-            break;
-        case 'mpv-plus':
-            vehiclePrice = bookingType === 'airport' ? 70 : 150;
-            break;
-        case 'minibus':
-            vehiclePrice = bookingType === 'airport' ? 90 : 200;
-            break;
-        default:
-            vehiclePrice = 0;
+    try {
+        const response = await fetch(T4A_AJAX.ajax_url, {method: 'POST', body, signal: controller.signal});
+        const result = await response.json();
+        if (controller.signal.aborted) return;
+        if (!result.success) throw new Error(result.data || 'Please retry.');
+        const money = cents => '€' + (cents / 100).toFixed(2);
+        document.getElementById('selected-vehicle-price').textContent = money(result.data.base);
+        document.getElementById('child-seats-price').textContent = money(result.data.seats);
+        output.textContent = money(result.data.total);
+        form.dataset.quoted = result.data.total;
+    } catch (error) {
+        if (!controller.signal.aborted) output.textContent = error.message;
     }
-    
-    const totalPrice = vehiclePrice + childSeatPrice;
-    
-    // Update price display
-    document.getElementById('selected-vehicle-price').textContent = `€${vehiclePrice}`;
-    document.getElementById('child-seats-price').textContent = `€${childSeatPrice}`;
-    document.getElementById('total-price').textContent = `€${totalPrice}`;
 }
 
 /**
@@ -802,7 +767,14 @@ function submitBooking() {
     
     // Add nonce for security
     formData.append('action', 'ttu_submit_booking');
-    formData.append('_ajax_nonce', T4A_AJAX.nonce);
+    formData.set('nonce', T4A_AJAX.booking_nonce);
+    const quote = document.getElementById('booking-form').dataset.quoted;
+    if (!quote) {
+        calculateTotalPrice();
+        alert('Please review the updated price before submitting.');
+        return;
+    }
+    formData.set('quoted_total', quote);
     
     // Show loading state
     const submitBtn = document.getElementById('submit-booking');

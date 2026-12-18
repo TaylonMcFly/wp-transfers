@@ -256,6 +256,7 @@ function register_ttu_booking_form_block() {
 }
 
 function render_ttu_booking_form_block($attributes) {
+    if (shortcode_exists('ttu_booking_form')) return do_shortcode('[ttu_booking_form]');
     ob_start();
     include get_stylesheet_directory() . '/templates/booking-form.php';
     return ob_get_clean();

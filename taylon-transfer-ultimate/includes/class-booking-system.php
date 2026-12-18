@@ -25,42 +25,23 @@ class TTU_Booking_System {
     public function calculate_price() {
         check_ajax_referer('ttu_ajax_nonce', 'nonce');
         
-        $booking_type = sanitize_text_field($_POST['booking_type'] ?? 'airport');
-        $pickup_location = sanitize_text_field($_POST['pickup_location'] ?? '');
-        $dropoff_location = sanitize_text_field($_POST['dropoff_location'] ?? '');
-        $vehicle_type = sanitize_text_field($_POST['vehicle_type'] ?? '');
-        
-        if (empty($pickup_location) || empty($dropoff_location) || empty($vehicle_type)) {
-            wp_send_json_error(__('Please fill in all required fields.', 'taylon-transfer-ultimate'));
+        try {
+            $fare = TTU_Fares::selected(get_option('ttu_vehicles', []), wp_unslash($_POST));
+        } catch (InvalidArgumentException $error) {
+            wp_send_json_error($error->getMessage());
         }
-        
-        $vehicles = get_option('ttu_vehicles', []);
-        $selected_vehicle = null;
-        
-        foreach ($vehicles as $vehicle) {
-            if ($vehicle['name'] === $vehicle_type) {
-                $selected_vehicle = $vehicle;
-                break;
-            }
-        }
-        
-        if (!$selected_vehicle) {
-            wp_send_json_error(__('Invalid vehicle type selected.', 'taylon-transfer-ultimate'));
-        }
-        
-        $price = $booking_type === 'airport' ? $selected_vehicle['short_price'] : $selected_vehicle['long_price'];
-        
-        wp_send_json_success([
-            'price' => '$' . number_format($price, 2)
-        ]);
+        wp_send_json_success($fare + ['price' => '€' . number_format($fare['total'] / 100, 2)]);
     }
-    
+
     /**
      * Обработка отправки бронирования
      */
     public function submit_booking() {
         check_ajax_referer('ttu_ajax_nonce', 'nonce');
         
+        foreach ($_POST as $value) {
+            if (!is_string($value)) wp_send_json_error('Invalid booking fields.');
+        }
         $booking_type = sanitize_text_field($_POST['booking_type'] ?? 'airport');
         $pickup_location = sanitize_text_field($_POST['pickup_location'] ?? '');
         $dropoff_location = sanitize_text_field($_POST['dropoff_location'] ?? '');
@@ -90,26 +71,30 @@ class TTU_Booking_System {
             wp_send_json_error(__('Invalid email address', 'taylon-transfer-ultimate'));
         }
         
-        // Генерируем уникальный номер бронирования
-        $booking_reference = 'BKG-' . strtoupper(substr(md5(uniqid()), 0, 6));
-        
-        // Получаем цену для бронирования
-        $vehicles = get_option('ttu_vehicles', []);
-        $selected_vehicle = null;
-        foreach ($vehicles as $vehicle) {
-            if ($vehicle['name'] === $vehicle_type) {
-                $selected_vehicle = $vehicle;
-                break;
-            }
+        $zone = new DateTimeZone('Europe/Berlin');
+        $local = "$booking_date $booking_time";
+        $pickup = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $local, $zone);
+        if (!$pickup || $pickup->format('Y-m-d H:i') !== $local || $pickup <= new DateTimeImmutable('now', $zone)) {
+            wp_send_json_error('Choose a future pickup time in Berlin.');
         }
-        
-        if (!$selected_vehicle) {
-            wp_send_json_error(__('Invalid vehicle type selected.', 'taylon-transfer-ultimate'));
+        if (strcasecmp(trim($pickup_location), trim($dropoff_location)) === 0) {
+            wp_send_json_error('Pickup and destination must be different.');
         }
-        
-        $price = $booking_type === 'airport' ? $selected_vehicle['short_price'] : $selected_vehicle['long_price'];
-        
-        // Сохраняем в базу данных со статусом ожидания оплаты
+        try {
+            $fare = TTU_Fares::selected(get_option('ttu_vehicles', []), wp_unslash($_POST));
+        } catch (InvalidArgumentException $error) {
+            wp_send_json_error($error->getMessage());
+        }
+        if (isset($_POST['quoted_total']) && (string)$fare['total'] !== $_POST['quoted_total']) {
+            wp_send_json_error('Fare changed. Refresh your quote and review the new price.');
+        }
+        $booking_reference = 'BKG-' . strtoupper(bin2hex(random_bytes(8)));
+        $price = number_format($fare['total'] / 100, 2, '.', '');
+        $online = (bool)get_option('ttu_stripe_enabled', false);
+        $key = get_option('ttu_stripe_secret_key', '');
+        if ($online && (!$key || !class_exists('Stripe\\Checkout\\Session'))) {
+            wp_send_json_error('Online payment is unavailable. Please try later.');
+        }
         global $wpdb;
         $table_name = $wpdb->prefix . 'ttu_bookings';
         
@@ -125,117 +110,74 @@ class TTU_Booking_System {
             'luggage' => $luggage,
             'hand_luggage' => $hand_luggage,
             'baby_seats' => $baby_seats,
+            'booster_seats' => 0,
             'first_name' => $first_name,
             'last_name' => $last_name,
             'email' => $email,
             'phone' => $phone,
             'special_requests' => $special_requests,
             'booking_reference' => $booking_reference,
-            'status' => 'pending_payment', // Новый статус для ожидания оплаты
+            'status' => $online ? 'pending_payment' : 'pending', // Новый статус для ожидания оплаты
             'payment_amount' => $price,
             'payment_currency' => 'eur',
-            'payment_method' => 'stripe'
-        ], [
-            '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', 
-            '%s', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s'
+            'payment_method' => $online ? 'stripe' : 'offline'
         ]);
-        
-        if ($result !== false) {
-            $booking_id = $wpdb->insert_id;
-            
-            // Проверяем, включена ли оплата через Stripe
-            $stripe_enabled = get_option('ttu_stripe_enabled', false);
-            $stripe_publishable_key = get_option('ttu_stripe_publishable_key', '');
-            $stripe_secret_key = get_option('ttu_stripe_secret_key', '');
-            
-            if ($stripe_enabled && !empty($stripe_publishable_key) && !empty($stripe_secret_key)) {
-                // Инициализируем Stripe и создаем сессию оплаты
-                if (class_exists('Stripe\\Stripe')) {
-                    \Stripe\Stripe::setApiKey($stripe_secret_key);
-                    
-                    try {
-                        $session = \Stripe\Checkout\Session::create([
-                            'payment_method_types' => ['card'],
-                            'line_items' => [[
-                                'price_data' => [
-                                    'currency' => 'eur',
-                                    'product_data' => [
-                                        'name' => sprintf(
-                                            __('Transfer: %s to %s', 'taylon-transfer-ultimate'),
-                                            $pickup_location,
-                                            $dropoff_location
-                                        ),
-                                        'description' => sprintf(
-                                            __('Transfer from %s to %s on %s at %s', 'taylon-transfer-ultimate'),
-                                            $pickup_location,
-                                            $dropoff_location,
-                                            $booking_date,
-                                            $booking_time
-                                        ),
-                                    ],
-                                    'unit_amount' => $price * 100, // Stripe использует копейки
-                                ],
-                                'quantity' => 1,
-                            ]],
-                            'mode' => 'payment',
-                            'success_url' => home_url('/booking-success?booking_id=' . $booking_id . '&session_id={CHECKOUT_SESSION_ID}'),
-                            'cancel_url' => home_url('/booking-cancelled?booking_id=' . $booking_id),
-                            'customer_email' => $email,
-                            'metadata' => [
-                                'booking_id' => $booking_id,
-                                'booking_reference' => $booking_reference,
-                            ],
-                        ]);
-                        
-                        wp_send_json_success([
-                            'checkout_url' => $session->url,
-                            'booking_id' => $booking_id,
-                            'message' => __('Redirecting to secure payment page...', 'taylon-transfer-ultimate'),
-                        ]);
-                    } catch (\Exception $e) {
-                        // Если ошибка Stripe, удаляем запись бронирования и возвращаем ошибку
-                        $wpdb->delete($table_name, ['id' => $booking_id]);
-                        wp_send_json_error(__('Payment processing error: ', 'taylon-transfer-ultimate') . $e->getMessage());
-                    }
-                } else {
-                    // Stripe SDK не установлен, просто подтверждаем бронирование
-                    $client_subject = __('Your booking has been confirmed', 'taylon-transfer-ultimate');
-                    $client_body = sprintf(
-                        __("Dear %s %s,\n\nYour booking with reference %s has been confirmed.\n\nPickup from: %s\nDropoff at: %s\nDate: %s\nTime: %s\nVehicle: %s\n\nWe will contact you shortly to confirm details.\n\nBest regards,\nTaylon Transfer Team",
-                        'taylon-transfer-ultimate'),
-                        $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location, 
-                        $booking_date, $booking_time, $vehicle_type
-                    );
-                    
-                    wp_mail($email, $client_subject, $client_body);
-                    
-                    wp_send_json_success([
-                        'message' => __('Your booking has been submitted successfully. We will contact you shortly.', 'taylon-transfer-ultimate'),
-                        'reference' => $booking_reference
-                    ]);
-                }
-            } else {
-                // Stripe не включен, просто подтверждаем бронирование
-                $client_subject = __('Your booking has been confirmed', 'taylon-transfer-ultimate');
-                $client_body = sprintf(
-                    __("Dear %s %s,\n\nYour booking with reference %s has been confirmed.\n\nPickup from: %s\nDropoff at: %s\nDate: %s\nTime: %s\nVehicle: %s\n\nWe will contact you shortly to confirm details.\n\nBest regards,\nTaylon Transfer Team",
-                    'taylon-transfer-ultimate'),
-                    $first_name, $last_name, $booking_reference, $pickup_location, $dropoff_location, 
-                    $booking_date, $booking_time, $vehicle_type
-                );
-                
-                wp_mail($email, $client_subject, $client_body);
-                
-                wp_send_json_success([
-                    'message' => __('Your booking has been submitted successfully. We will contact you shortly.', 'taylon-transfer-ultimate'),
-                    'reference' => $booking_reference
-                ]);
-            }
-        } else {
-            wp_send_json_error(__('Failed to process your booking. Please try again.', 'taylon-transfer-ultimate'));
+        if ($result === false) {
+            wp_send_json_error('Could not save your request. Please try again.');
         }
+        $booking_id = $wpdb->insert_id;
+        if ($online) {
+            try {
+                \Stripe\Stripe::setApiKey($key);
+                $session = \Stripe\Checkout\Session::create([
+                    'payment_method_types' => ['card'],
+                    'line_items' => [[
+                        'price_data' => [
+                            'currency' => 'eur',
+                            'product_data' => [
+                                'name' => sprintf(
+                                    __('Transfer: %s to %s', 'taylon-transfer-ultimate'),
+                                    $pickup_location,
+                                    $dropoff_location
+                                ),
+                                'description' => sprintf(
+                                    __('Transfer from %s to %s on %s at %s', 'taylon-transfer-ultimate'),
+                                    $pickup_location,
+                                    $dropoff_location,
+                                    $booking_date,
+                                    $booking_time
+                                ),
+                            ],
+                            'unit_amount' => $fare['total'], // Stripe использует копейки
+                        ],
+                        'quantity' => 1,
+                    ]],
+                    'mode' => 'payment',
+                    'success_url' => home_url('/booking-success'),
+                    'cancel_url' => home_url('/booking-cancelled'),
+                    'customer_email' => $email,
+                    'metadata' => [
+                        'booking_id' => $booking_id,
+                        'booking_reference' => $booking_reference,
+                    ],
+                ]);
+
+                wp_send_json_success([
+                    'checkout_url' => $session->url,
+                    'booking_id' => $booking_id,
+                    'message' => __('Redirecting to secure payment page...', 'taylon-transfer-ultimate'),
+                ]);
+            } catch (\Exception $error) {
+                $wpdb->update($table_name, ['status' => 'checkout_failed'], ['id' => $booking_id]);
+                wp_send_json_error('Checkout is unavailable. No payment was taken.');
+            }
+        }
+        wp_mail($email, 'Transfer request received',
+            sprintf("Reference %s\n%s → %s\n%s Berlin time\n%s · EUR %s\nAwait operator confirmation.",
+                $booking_reference, $pickup_location, $dropoff_location, $local, $vehicle_type, $price));
+        wp_send_json_success(['message' => 'Request received. Await operator confirmation.', 'reference' => $booking_reference]);
     }
-    
+
     /**
      * Обработка отправки контактной формы
      */

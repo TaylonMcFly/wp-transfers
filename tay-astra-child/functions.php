@@ -176,6 +176,7 @@ add_action('wp_enqueue_scripts', function() {
         // Локализация AJAX для custom.js
         wp_localize_script('tay-custom-js', 'T4A_AJAX', array(
             'ajax_url' => admin_url('admin-ajax.php'),
+            'booking_nonce' => wp_create_nonce('ttu_ajax_nonce'),
             'nonce' => wp_create_nonce('t4a-ajax-nonce')
         ));
         // === Конец локализации ===
@@ -205,6 +206,7 @@ add_action('wp_enqueue_scripts', function() {
         
         wp_localize_script('tay-booking-modal', 'T4A_AJAX', array(
             'ajax_url' => admin_url('admin-ajax.php'),
+            'booking_nonce' => wp_create_nonce('ttu_ajax_nonce'),
             'nonce' => wp_create_nonce('t4a-ajax-nonce')
         ));
     }

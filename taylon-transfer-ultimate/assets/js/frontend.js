@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function initWidget() {
         // Устанавливаем минимальную дату для бронирования (сегодня)
         const today = new Date().toISOString().split('T')[0];
-        const bookingDateInputs = document.querySelectorAll('input[type="date"]');
+        const bookingDateInputs = document.querySelectorAll('input[type="date"]:not(.wpt input)');
         bookingDateInputs.forEach(input => {
             if (!input.min) {
                 input.min = today;
@@ -154,64 +154,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 e.preventDefault();
                 return;
             }
-        });
-        
-        // Добавляем обработчик для кнопки "Book Now"
-        bookNowBtn?.addEventListener('click', function() {
-            // Собираем данные формы
-            const bookingType = document.getElementById('booking-type').value;
-            const pickupLocation = document.getElementById('pickup-location').value;
-            const dropoffLocation = document.getElementById('dropoff-location').value;
-            const vehicleType = document.getElementById('vehicle-type').value;
-            
-            // Проверяем, что все поля заполнены
-            if (!bookingType || !pickupLocation || !dropoffLocation || !vehicleType) {
-                alert('Please fill in all required fields and calculate the price first.');
-                return;
-            }
-            
-            // Блокируем кнопку и показываем индикатор загрузки
-            const originalText = bookNowBtn.textContent;
-            bookNowBtn.textContent = 'Processing...';
-            bookNowBtn.disabled = true;
-            
-            // Отправляем AJAX-запрос для создания бронирования и сессии Stripe
-            const formData = new URLSearchParams();
-            formData.append('action', 'ttu_submit_booking');
-            formData.append('nonce', ttuData.nonce);
-            formData.append('booking_type', bookingType);
-            formData.append('pickup_location', pickupLocation);
-            formData.append('dropoff_location', dropoffLocation);
-            formData.append('vehicle_type', vehicleType);
-            // Добавляем фиктивные данные для обязательных полей
-            formData.append('booking_date', new Date().toISOString().split('T')[0]);
-            formData.append('booking_time', '12:00');
-            formData.append('passengers', 1);
-            formData.append('first_name', 'Customer');
-            formData.append('last_name', 'Booking');
-            formData.append('email', 'customer@example.com');
-            formData.append('phone', '+1234567890');
-            
-            fetch(ttuData.ajax_url, {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success && data.data.checkout_url) {
-                    // Перенаправляем на Stripe Checkout
-                    window.location.href = data.data.checkout_url;
-                } else {
-                    throw new Error(data.data.message || 'Failed to create booking');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert(error.message || 'Failed to process booking. Please try again.');
-                // Восстанавливаем кнопку
-                bookNowBtn.textContent = originalText;
-                bookNowBtn.disabled = false;
-            });
         });
         
         // Обработка кнопок быстрого бронирования транспорта
