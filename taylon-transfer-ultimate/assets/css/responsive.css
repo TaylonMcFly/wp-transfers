@@ -1,0 +1,344 @@
+/* Responsive Design for Taylon Transfer Ultimate Plugin */
+/* This file contains responsive styles for all plugin components */
+
+/* Mobile First Approach */
+
+/* Small devices (landscape phones, 576px and up) */
+@media (min-width: 576px) {
+    .ttu-vehicle-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+    
+    .ttu-booking-widget,
+    .ttu-contact-widget {
+        max-width: 600px;
+        padding: 30px;
+    }
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) {
+    .ttu-container {
+        padding: 0 20px;
+    }
+    
+    .ttu-vehicle-grid {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+    }
+    
+    .ttu-form-row {
+        display: flex;
+        gap: 25px;
+    }
+    
+    .ttu-form-row .ttu-form-group {
+        flex: 1;
+        margin-bottom: 0;
+    }
+    
+    .ttu-booking-widget,
+    .ttu-contact-widget {
+        max-width: 700px;
+        padding: 35px;
+    }
+    
+    .ttu-widget-header h2 {
+        font-size: 28px;
+    }
+    
+    .ttu-quote-result {
+        padding: 25px;
+    }
+    
+    .ttu-quote-price {
+        font-size: 24px;
+    }
+    
+    .ttu-modal-content {
+        width: 80%;
+        max-width: 700px;
+    }
+}
+
+/* Large devices (desktops, 992px and up) */
+@media (min-width: 992px) {
+    .ttu-vehicle-grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 30px;
+    }
+    
+    .ttu-booking-widget,
+    .ttu-contact-widget {
+        max-width: 800px;
+    }
+    
+    .ttu-widget-header h2 {
+        font-size: 32px;
+    }
+    
+    .ttu-quote-price {
+        font-size: 26px;
+    }
+    
+    .ttu-modal-content {
+        width: 70%;
+        max-width: 800px;
+    }
+}
+
+/* Extra large devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+    .ttu-vehicle-grid {
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 35px;
+    }
+    
+    .ttu-booking-widget,
+    .ttu-contact-widget {
+        max-width: 900px;
+    }
+    
+    .ttu-widget-header h2 {
+        font-size: 36px;
+    }
+    
+    .ttu-quote-price {
+        font-size: 28px;
+    }
+    
+    .ttu-modal-content {
+        width: 60%;
+        max-width: 900px;
+    }
+}
+
+/* Specific responsive adjustments for common elements */
+@media (max-width: 768px) {
+    .ttu-container {
+        padding: 0 15px;
+    }
+    
+    .ttu-vehicle-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .ttu-vehicle-card {
+        margin: 0 5px;
+    }
+    
+    .ttu-booking-widget,
+    .ttu-contact-widget {
+        padding: 25px;
+        margin: 10px;
+    }
+    
+    .ttu-form-row {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .ttu-widget-header {
+        margin-bottom: 25px;
+    }
+    
+    .ttu-widget-header h2 {
+        font-size: 26px;
+    }
+    
+    .ttu-widget-subtitle {
+        font-size: 15px;
+    }
+    
+    .ttu-form-group {
+        margin-bottom: 20px;
+    }
+    
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+        padding: 12px 15px 12px 40px;
+        font-size: 15px;
+    }
+    
+    .ttu-input-icon {
+        font-size: 14px;
+    }
+    
+    .ttu-btn {
+        padding: 14px 20px;
+        font-size: 15px;
+    }
+    
+    .ttu-quote-result {
+        padding: 20px;
+    }
+    
+    .ttu-quote-item {
+        padding: 8px 0;
+    }
+    
+    .ttu-quote-price {
+        font-size: 22px;
+    }
+    
+    .ttu-payment-info {
+        padding: 15px;
+    }
+    
+    .ttu-payment-methods {
+        font-size: 14px;
+    }
+    
+    .ttu-modal-content {
+        width: 90%;
+        margin: 5% auto;
+    }
+    
+    .ttu-modal-header {
+        padding: 20px;
+    }
+    
+    .ttu-modal-header h2 {
+        font-size: 22px;
+    }
+    
+    .ttu-booking-form-container {
+        padding: 20px;
+    }
+    
+    .ttu-modal-close {
+        right: 15px;
+        top: 15px;
+        font-size: 24px;
+        width: 35px;
+        height: 35px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ttu-container {
+        padding: 0 10px;
+    }
+    
+    .ttu-vehicle-grid {
+        margin: 20px 0;
+        gap: 15px;
+    }
+    
+    .ttu-vehicle-card {
+        margin: 0;
+    }
+    
+    .ttu-vehicle-details {
+        padding: 20px;
+    }
+    
+    .ttu-vehicle-name {
+        font-size: 1.2rem;
+    }
+    
+    .ttu-booking-widget,
+    .ttu-contact-widget {
+        padding: 20px;
+        margin: 5px;
+    }
+    
+    .ttu-widget-header h2 {
+        font-size: 24px;
+    }
+    
+    .ttu-form-group {
+        margin-bottom: 18px;
+    }
+    
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+        padding: 11px 15px 11px 35px;
+        font-size: 14px;
+    }
+    
+    .ttu-btn {
+        padding: 12px 15px;
+        font-size: 14px;
+    }
+    
+    .ttu-quote-result {
+        padding: 18px;
+    }
+    
+    .ttu-quote-price {
+        font-size: 20px;
+    }
+    
+    .ttu-payment-info {
+        padding: 12px;
+    }
+    
+    .ttu-payment-methods {
+        font-size: 13px;
+    }
+    
+    .ttu-modal-content {
+        width: 95%;
+        margin: 7% auto;
+    }
+    
+    .ttu-modal-header {
+        padding: 18px;
+    }
+    
+    .ttu-booking-form-container {
+        padding: 15px;
+    }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .ttu-vehicle-image img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+        image-rendering: pixelated;
+    }
+}
+
+/* Orientation adjustments */
+@media (orientation: landscape) and (max-height: 500px) {
+    .ttu-modal-content {
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Print styles */
+@media print {
+    .ttu-modal {
+        display: none !important;
+    }
+    
+    .ttu-booking-widget,
+    .ttu-contact-widget {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}

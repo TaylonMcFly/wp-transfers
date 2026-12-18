@@ -1,13 +1,6 @@
 ```
-# WordPress specific
-.htaccess
-wp-config.php
-wp-content/uploads/
-*.sql
-
 # Dependencies
 node_modules/
-vendor/
 
 # Build artifacts
 dist/
@@ -26,14 +19,12 @@ build/
 # Editors
 .vscode/
 .idea/
-*.swp
-*.swo
 
-# OS
+# OS generated files
 .DS_Store
 Thumbs.db
 
-# Cache
-.cache/
-*.cache
+# Backup files
+*.bak
+*.backup
 ```
